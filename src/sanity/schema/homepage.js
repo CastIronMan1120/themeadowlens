@@ -3,7 +3,7 @@ import { set, useClient } from 'sanity'
 
 function WelcomeColorInput(props) {
   const { value = '#0B1528', onChange, schemaType } = props
-  const isText = schemaType?.name === 'welcomeTextColor'
+  const isText = schemaType?.name === 'welcomeTextColor' || schemaType?.name === 'billboardTextColor'
   const presets = isText
     ? [
         { label: 'Gallery Ivory (Default)', hex: '#F8FAFC' },
@@ -772,6 +772,27 @@ export const homepage = {
       description: 'Applies subtle optical backdrop blur behind the semi-transparent Welcome card for optimal text legibility over photographs (Industry Standard Default: Enabled).'
     },
     {
+      name: 'sloganLine1',
+      title: 'Top Header & Footer Slogan — Line 1',
+      type: 'string',
+      initialValue: 'WOW-FACTOR: PHOTOGRAPHY OF BIRDS, WILDLIFE & NATURE',
+      description: 'First line of the slogan displayed below the gray line in the header and footer.'
+    },
+    {
+      name: 'sloganLine2',
+      title: 'Top Header & Footer Slogan — Line 2',
+      type: 'string',
+      initialValue: '— WITH SPECIAL FOCUS ON THE NEW JERSEY MEADOWLANDS',
+      description: 'Second line of the slogan displayed below Line 1 in the header and footer.'
+    },
+    {
+      name: 'showFeaturedTicker',
+      title: 'Display Featured Works Ticker on Homepage (ON / OFF)',
+      type: 'boolean',
+      initialValue: true,
+      description: 'Switch the scrolling Featured Works Ticker ON or OFF on the Homepage without losing your saved ticker photo lineup.'
+    },
+    {
       name: 'featuredArtworks',
       title: 'Featured Ticker Photos',
       type: 'array',
@@ -782,18 +803,102 @@ export const homepage = {
       description: 'Hand-select or upload the exact photographs/products you want to scroll in the Featured Works Ticker on the homepage.'
     },
     {
-      name: 'quote',
-      title: 'Bottom Quote',
-      type: 'string',
-      description: 'e.g. "Laughter and Nature is the best medicine!"'
-    },
-    {
       name: 'featuredTickerSpeed',
       title: 'Featured Works Ticker Speed (Seconds)',
       type: 'number',
       description: 'How many seconds it takes for the FEATURED WORKS ticker to complete one loop. Default is 60 (lower is faster).',
       initialValue: 60,
       validation: (Rule) => Rule.min(10).max(300)
+    },
+    {
+      name: 'showBillboard',
+      title: 'Display Seasonal Billboard / Horizontal Banner Below Ticker (ON / OFF)',
+      type: 'boolean',
+      initialValue: true,
+      description: 'Switch the Seasonal Billboard / Horizontal Banner ON or OFF on the Homepage (placed directly below the Featured Works Ticker).'
+    },
+    {
+      name: 'billboardImage',
+      title: 'Seasonal Billboard / Horizontal Banner Image (Recommended: 2400 × 600 px [4:1 Panoramic])',
+      type: 'image',
+      options: { hotspot: true },
+      description: 'Upload or select your seasonal banner image. Best dimensions: 2400 × 600 px (4:1 wide panoramic aspect ratio, or 1920 × 480 px).'
+    },
+    {
+      name: 'billboardFit',
+      title: 'Billboard Image Fit Mode',
+      type: 'string',
+      initialValue: 'cover',
+      options: {
+        list: [
+          { title: 'Fill Panoramic Banner Edge-to-Edge (Cover — Recommended)', value: 'cover' },
+          { title: 'Show Full Uncropped Image (Contain)', value: 'contain' }
+        ],
+        layout: 'radio'
+      }
+    },
+    {
+      name: 'showBillboardText',
+      title: 'Display Saying / Announcement Text Overlay on Billboard',
+      type: 'boolean',
+      initialValue: true,
+      description: 'Check to display the inspirational saying or seasonal announcement overlay card over the billboard image. Uncheck to display the banner image 100% unobstructed (great if your uploaded graphic already has text).'
+    },
+    {
+      name: 'billboardKicker',
+      title: 'Billboard Small Top Kicker / Season Label (Optional)',
+      type: 'string',
+      initialValue: "✦ Season's Greetings from Exit 16W ✦",
+      description: 'Optional small badge text above the main headline (e.g., "✦ Season\'s Greetings from Exit 16W ✦").'
+    },
+    {
+      name: 'billboardHeadline',
+      title: 'Billboard Main Headline / Announcement',
+      type: 'string',
+      initialValue: 'Merry Christmas & Peace in the New Year',
+      description: 'Primary seasonal greeting or announcement title.'
+    },
+    {
+      name: 'billboardSubtext',
+      title: 'Billboard Inspirational Saying / Sub-Message',
+      type: 'text',
+      rows: 3,
+      initialValue: 'In every winter marsh and quiet snowfall, nature reminds us that stillness is where renewal begins. Wishing you and your loved ones a joyful Christmas and a wonder-filled New Year.',
+      description: 'Inspirational saying or seasonal message displayed below the headline.'
+    },
+    {
+      name: 'billboardBgColor',
+      title: 'Billboard Text Box Background Color',
+      type: 'string',
+      initialValue: '#091526',
+      components: {
+        input: WelcomeColorInput,
+      }
+    },
+    {
+      name: 'billboardBgOpacity',
+      title: 'Billboard Text Box Background Opacity & Transparency (%)',
+      type: 'number',
+      initialValue: 68,
+      components: {
+        input: WelcomeOpacityInput,
+      },
+      validation: (Rule) => Rule.min(0).max(100)
+    },
+    {
+      name: 'billboardTextColor',
+      title: 'Billboard Text Color',
+      type: 'string',
+      initialValue: '#FFFDF9',
+      components: {
+        input: WelcomeColorInput,
+      }
+    },
+    {
+      name: 'quote',
+      title: 'Bottom Quote',
+      type: 'string',
+      description: 'e.g. "Laughter and Nature is the best medicine!"'
     }
   ]
 }

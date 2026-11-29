@@ -1,6 +1,9 @@
 import Link from 'next/link'
 
-export default function Footer() {
+export default function Footer({
+  sloganLine1 = 'WOW-FACTOR: PHOTOGRAPHY OF BIRDS, WILDLIFE & NATURE',
+  sloganLine2 = '— WITH SPECIAL FOCUS ON THE NEW JERSEY MEADOWLANDS',
+}) {
   return (
     <footer className="w-full bg-black border-t border-white/10 pt-8 sm:pt-12 pb-6 sm:pb-8 text-neutral-400 relative z-10">
       <div className="max-w-[2100px] mx-auto px-4 sm:px-6 md:px-10 lg:px-14 grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 items-start">
@@ -17,8 +20,8 @@ export default function Footer() {
             <span style={{ color: '#F7C873' }}>Lens</span>
           </Link>
           <p className="text-[8.5px] xs:text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.08em] xs:tracking-[0.14em] sm:tracking-[0.23em] mt-1.5 text-neutral-200 leading-[1.2] sm:leading-[1.18]">
-            <span className="block">&ldquo;Wow Factor&rdquo; Photography of Birds, Wildlife &amp; Nature</span>
-            <span className="block pl-1.5 sm:pl-2 text-neutral-400">&mdash; Centered on the New Jersey Meadowlands</span>
+            <span className="block">{sloganLine1}</span>
+            <span className="block pl-1.5 sm:pl-2 text-neutral-400">{sloganLine2}</span>
           </p>
           <div className="flex items-center gap-4 mt-2.5">
             <Link href="/#venues" className="text-xs text-white/90 hover:text-[#9AB17A] transition-colors">
@@ -38,7 +41,7 @@ export default function Footer() {
           <div className="flex flex-col space-y-3">
             <Link href="/" className="hover:text-white transition-colors">Home</Link>
             <Link href="/#venues" className="hover:text-white transition-colors">The Venues</Link>
-            <Link href="/bird-index" className="hover:text-white transition-colors">Species Index</Link>
+            <Link href="/bird-index" className="hover:text-white transition-colors">Content Index</Link>
             <Link href="/category/guest-photos" className="hover:text-white transition-colors text-emerald-400/90 hover:text-emerald-300">Guest Photos</Link>
           </div>
           <div className="flex flex-col space-y-3">

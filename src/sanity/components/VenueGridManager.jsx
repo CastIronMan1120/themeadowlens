@@ -4173,7 +4173,7 @@ export function VenueGridManager({
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: '0.25rem' }}>
-                      Bird Species (Optional — Links to Species Index)
+                      Bird Species (Optional — Links to Content Index)
                     </label>
                     <input
                       type="text"

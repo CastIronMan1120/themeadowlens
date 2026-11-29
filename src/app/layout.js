@@ -21,7 +21,7 @@ export const metadata = {
     "DeKorte Park Photography",
     "Fine Art Nature Prints",
     "Meadowlands Vistas and Scenery",
-    "Bird Species Index",
+    "Content Index",
     "Northern NJ Nature Photographer"
   ],
   alternates: {

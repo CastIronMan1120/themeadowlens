@@ -127,8 +127,24 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
     welcomeBgOpacity: 75,
     welcomeTextColor: '#F8FAFC',
     welcomeBackdropBlur: true,
+    sloganLine1: 'WOW-FACTOR: PHOTOGRAPHY OF BIRDS, WILDLIFE & NATURE',
+    sloganLine2: '— WITH SPECIAL FOCUS ON THE NEW JERSEY MEADOWLANDS',
+    showFeaturedTicker: true,
     featuredTickerSpeed: 60,
     featuredArtworksList: [],
+    showBillboard: true,
+    billboardImageAssetId: 'image-2b3e3655d851abcea1a7518aa50d0abe75d1c5ae-1376x768-jpg',
+    billboardImageUrl:
+      'https://cdn.sanity.io/images/h7ncr8cq/production/2b3e3655d851abcea1a7518aa50d0abe75d1c5ae-1376x768.jpg',
+    billboardFit: 'cover',
+    showBillboardText: true,
+    billboardKicker: "✦ Season's Greetings from Exit 16W ✦",
+    billboardHeadline: 'Merry Christmas & Peace in the New Year',
+    billboardSubtext:
+      'In every winter marsh and quiet snowfall, nature reminds us that stillness is where renewal begins. Wishing you and your loved ones a joyful Christmas and a wonder-filled New Year.',
+    billboardBgColor: '#091526',
+    billboardBgOpacity: 68,
+    billboardTextColor: '#FFFDF9',
   });
 
   const convertHexToRgba = (hex, opacityPercent = 75) => {
@@ -167,7 +183,21 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
         welcomeBgOpacity,
         welcomeTextColor,
         welcomeBackdropBlur,
+        sloganLine1,
+        sloganLine2,
+        showFeaturedTicker,
         featuredTickerSpeed,
+        showBillboard,
+        billboardFit,
+        showBillboardText,
+        billboardKicker,
+        billboardHeadline,
+        billboardSubtext,
+        billboardBgColor,
+        billboardBgOpacity,
+        billboardTextColor,
+        "billboardImageAssetId": billboardImage.asset._ref,
+        "billboardImageUrl": billboardImage.asset->url,
         "heroImageAssetId": heroImage.asset._ref,
         "heroImageUrl": heroImage.asset->url,
         "rightPanelImageAssetId": coalesce(rightPanelImage.asset._ref, featuredArtworks[0]->image.asset._ref),
@@ -263,11 +293,53 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
               : 75,
           welcomeTextColor: hpDoc.welcomeTextColor || pubDoc?.welcomeTextColor || '#F8FAFC',
           welcomeBackdropBlur: hpDoc.welcomeBackdropBlur !== false,
+          sloganLine1:
+            hpDoc.sloganLine1 ||
+            pubDoc?.sloganLine1 ||
+            'WOW-FACTOR: PHOTOGRAPHY OF BIRDS, WILDLIFE & NATURE',
+          sloganLine2:
+            hpDoc.sloganLine2 ||
+            pubDoc?.sloganLine2 ||
+            '— WITH SPECIAL FOCUS ON THE NEW JERSEY MEADOWLANDS',
+          showFeaturedTicker: hpDoc.showFeaturedTicker !== false,
           featuredTickerSpeed:
             typeof hpDoc.featuredTickerSpeed === 'number' && !Number.isNaN(hpDoc.featuredTickerSpeed)
               ? Math.max(10, Math.min(300, hpDoc.featuredTickerSpeed))
               : 60,
           featuredArtworksList: resolvedTickerList,
+          showBillboard: hpDoc.showBillboard !== false,
+          billboardImageAssetId:
+            hpDoc.billboardImageAssetId ||
+            pubDoc?.billboardImageAssetId ||
+            'image-2b3e3655d851abcea1a7518aa50d0abe75d1c5ae-1376x768-jpg',
+          billboardImageUrl:
+            hpDoc.billboardImageUrl ||
+            pubDoc?.billboardImageUrl ||
+            'https://cdn.sanity.io/images/h7ncr8cq/production/2b3e3655d851abcea1a7518aa50d0abe75d1c5ae-1376x768.jpg',
+          billboardFit: hpDoc.billboardFit || pubDoc?.billboardFit || 'cover',
+          showBillboardText: hpDoc.showBillboardText !== false,
+          billboardKicker:
+            hpDoc.billboardKicker !== undefined
+              ? hpDoc.billboardKicker
+              : pubDoc?.billboardKicker !== undefined
+              ? pubDoc.billboardKicker
+              : "✦ Season's Greetings from Exit 16W ✦",
+          billboardHeadline:
+            hpDoc.billboardHeadline ||
+            pubDoc?.billboardHeadline ||
+            'Merry Christmas & Peace in the New Year',
+          billboardSubtext:
+            hpDoc.billboardSubtext !== undefined
+              ? hpDoc.billboardSubtext
+              : pubDoc?.billboardSubtext !== undefined
+              ? pubDoc.billboardSubtext
+              : 'In every winter marsh and quiet snowfall, nature reminds us that stillness is where renewal begins. Wishing you and your loved ones a joyful Christmas and a wonder-filled New Year.',
+          billboardBgColor: hpDoc.billboardBgColor || pubDoc?.billboardBgColor || '#091526',
+          billboardBgOpacity:
+            typeof hpDoc.billboardBgOpacity === 'number' && !Number.isNaN(hpDoc.billboardBgOpacity)
+              ? Math.max(0, Math.min(100, hpDoc.billboardBgOpacity))
+              : 68,
+          billboardTextColor: hpDoc.billboardTextColor || pubDoc?.billboardTextColor || '#FFFDF9',
         });
       }
 
@@ -346,6 +418,25 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
     } catch (err) {
       console.error('Error uploading right panel image:', err);
       window.alert('Failed to upload right panel image: ' + err.message);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleUploadBillboardImage = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploading(true);
+    try {
+      const asset = await client.assets.upload('image', file, { filename: file.name });
+      setForm((prev) => ({
+        ...prev,
+        billboardImageAssetId: asset._id,
+        billboardImageUrl: asset.url,
+      }));
+    } catch (err) {
+      console.error('Error uploading billboard image:', err);
+      window.alert('Failed to upload billboard banner image: ' + err.message);
     } finally {
       setIsUploading(false);
     }
@@ -566,10 +657,38 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
       baseHp.welcomeBgOpacity = Math.max(0, Math.min(100, Number(form.welcomeBgOpacity ?? 75)));
       baseHp.welcomeTextColor = form.welcomeTextColor || '#F8FAFC';
       baseHp.welcomeBackdropBlur = Boolean(form.welcomeBackdropBlur);
+      baseHp.sloganLine1 =
+        (form.sloganLine1 || '').trim() ||
+        'WOW-FACTOR: PHOTOGRAPHY OF BIRDS, WILDLIFE & NATURE';
+      baseHp.sloganLine2 =
+        (form.sloganLine2 || '').trim() ||
+        '— WITH SPECIAL FOCUS ON THE NEW JERSEY MEADOWLANDS';
+      baseHp.showFeaturedTicker = form.showFeaturedTicker !== false;
       baseHp.featuredTickerSpeed = Math.max(
         10,
         Math.min(300, Number(form.featuredTickerSpeed ?? 60))
       );
+
+      // Persist Seasonal Billboard / Horizontal Banner settings
+      baseHp.showBillboard = form.showBillboard !== false;
+      if (form.billboardImageAssetId) {
+        baseHp.billboardImage = {
+          _type: 'image',
+          asset: { _type: 'reference', _ref: form.billboardImageAssetId },
+        };
+      }
+      baseHp.billboardFit = form.billboardFit === 'contain' ? 'contain' : 'cover';
+      baseHp.showBillboardText = form.showBillboardText !== false;
+      baseHp.billboardKicker = String(form.billboardKicker ?? '').trim();
+      baseHp.billboardHeadline =
+        (form.billboardHeadline || '').trim() || 'Merry Christmas & Peace in the New Year';
+      baseHp.billboardSubtext = String(form.billboardSubtext ?? '').trim();
+      baseHp.billboardBgColor = form.billboardBgColor || '#091526';
+      baseHp.billboardBgOpacity = Math.max(
+        0,
+        Math.min(100, Number(form.billboardBgOpacity ?? 68))
+      );
+      baseHp.billboardTextColor = form.billboardTextColor || '#FFFDF9';
 
       // Persist Featured Ticker Artworks array
       baseHp.featuredArtworks = (form.featuredArtworksList || [])
@@ -672,10 +791,10 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
       >
         <div>
           <h2 style={{ margin: 0, fontSize: '1.35rem', color: '#0f172a', fontWeight: 800 }}>
-            🏠 Homepage Panels, Welcome Overlay &amp; Featured Ticker Designer
+            🏠 Homepage Panels, Slogan, Ticker &amp; Seasonal Billboard Designer
           </h2>
           <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.84rem', color: '#475569' }}>
-            Manage the Left &amp; Right 16:9 static panels, customize the Welcome overlay, and add or upload photographs to the Featured Works Ticker.
+            Manage the Top Header Slogan, Left &amp; Right 16:9 static panels, Welcome overlay, Featured Works Ticker (ON/OFF), and Seasonal Billboard Banner.
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
@@ -730,6 +849,136 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
       </div>
 
       <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        {/* 0. TOP HEADER & FOOTER SLOGAN EDITOR (EDITABLE / REPLACEABLE) */}
+        <div
+          style={{
+            background: '#f8fafc',
+            border: '2px solid #0284c7',
+            borderRadius: '12px',
+            padding: '1.1rem 1.25rem',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '0.75rem',
+              marginBottom: '0.8rem',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#0369a1' }}>
+                📝 Top Header &amp; Footer Slogan Editor (Below &ldquo;The Meadow Lens&rdquo; &amp; Gray Line)
+              </div>
+              <div style={{ fontSize: '0.78rem', color: '#475569', marginTop: '2px' }}>
+                Edit or replace either line of the website slogan displayed below the gray separator line in the header and footer.
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setForm((prev) => ({
+                  ...prev,
+                  sloganLine1: 'WOW-FACTOR: PHOTOGRAPHY OF BIRDS, WILDLIFE & NATURE',
+                  sloganLine2: '— WITH SPECIAL FOCUS ON THE NEW JERSEY MEADOWLANDS',
+                }))
+              }
+              style={{
+                padding: '0.4rem 0.85rem',
+                borderRadius: '6px',
+                border: '1px solid #0284c7',
+                background: '#e0f2fe',
+                color: '#0369a1',
+                fontSize: '0.76rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              ↺ Restore Default Slogan
+            </button>
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gap: '0.85rem',
+              marginBottom: '0.75rem',
+            }}
+          >
+            <div>
+              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.25rem' }}>
+                Slogan Line 1 (Top Line Below Gray Bar)
+              </label>
+              <input
+                type="text"
+                value={form.sloganLine1 || ''}
+                onChange={(e) => setForm((prev) => ({ ...prev, sloganLine1: e.target.value }))}
+                placeholder="WOW-FACTOR: PHOTOGRAPHY OF BIRDS, WILDLIFE & NATURE"
+                style={{
+                  width: '100%',
+                  padding: '0.55rem 0.7rem',
+                  borderRadius: '6px',
+                  border: '1px solid #94a3b8',
+                  fontSize: '0.84rem',
+                  fontWeight: 700,
+                  fontFamily: 'monospace',
+                }}
+              />
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.25rem' }}>
+                Slogan Line 2 (Bottom Indented Line)
+              </label>
+              <input
+                type="text"
+                value={form.sloganLine2 || ''}
+                onChange={(e) => setForm((prev) => ({ ...prev, sloganLine2: e.target.value }))}
+                placeholder="— WITH SPECIAL FOCUS ON THE NEW JERSEY MEADOWLANDS"
+                style={{
+                  width: '100%',
+                  padding: '0.55rem 0.7rem',
+                  borderRadius: '6px',
+                  border: '1px solid #94a3b8',
+                  fontSize: '0.84rem',
+                  fontWeight: 700,
+                  fontFamily: 'monospace',
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Live Dark Header Slogan Preview */}
+          <div
+            style={{
+              background: '#050505',
+              borderRadius: '8px',
+              padding: '0.65rem 1rem',
+              border: '1px solid #334155',
+            }}
+          >
+            <div style={{ height: '4px', background: '#a3a3a3', borderRadius: '1px', marginBottom: '0.45rem' }} />
+            <div
+              style={{
+                fontFamily: 'monospace',
+                fontSize: '0.76rem',
+                letterSpacing: '0.18em',
+                color: '#e5e5e5',
+                textTransform: 'uppercase',
+                lineHeight: 1.35,
+              }}
+            >
+              <div>{form.sloganLine1 || 'WOW-FACTOR: PHOTOGRAPHY OF BIRDS, WILDLIFE & NATURE'}</div>
+              <div style={{ paddingLeft: '0.85rem', color: '#d4d4d4' }}>
+                {form.sloganLine2 || '— WITH SPECIAL FOCUS ON THE NEW JERSEY MEADOWLANDS'}
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* 1. REAL-TIME SIDE-BY-SIDE 50/50 LIVE PREVIEW */}
         <div
           style={{
@@ -1511,36 +1760,69 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
               </div>
             </div>
 
-            {/* Ticker Speed Control */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.6rem',
-                background: '#ffffff',
-                border: '1px solid #d8b4fe',
-                borderRadius: '8px',
-                padding: '0.45rem 0.75rem',
-              }}
-            >
-              <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#581c87', whiteSpace: 'nowrap' }}>
-                ⏱️ Loop Speed: {form.featuredTickerSpeed || 60}s
+            {/* Ticker ON/OFF Switch & Speed Control */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+              <label
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  padding: '0.45rem 0.85rem',
+                  borderRadius: '8px',
+                  border: form.showFeaturedTicker !== false ? '2px solid #059669' : '2px solid #dc2626',
+                  background: form.showFeaturedTicker !== false ? '#ecfdf5' : '#fef2f2',
+                  color: form.showFeaturedTicker !== false ? '#065f46' : '#991b1b',
+                  fontSize: '0.8rem',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={form.showFeaturedTicker !== false}
+                  onChange={(e) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      showFeaturedTicker: e.target.checked,
+                    }))
+                  }
+                  style={{ width: '17px', height: '17px', accentColor: '#059669', cursor: 'pointer' }}
+                />
+                {form.showFeaturedTicker !== false
+                  ? '🟢 Display Ticker on Homepage: ON'
+                  : '🔴 Display Ticker on Homepage: OFF (Hidden)'}
               </label>
-              <input
-                type="range"
-                min="15"
-                max="180"
-                step="5"
-                value={form.featuredTickerSpeed || 60}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    featuredTickerSpeed: Number(e.target.value),
-                  }))
-                }
-                style={{ width: '110px', accentColor: '#7e22ce', cursor: 'pointer' }}
-              />
-              <span style={{ fontSize: '0.7rem', color: '#64748b' }}>(Lower = Faster)</span>
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.6rem',
+                  background: '#ffffff',
+                  border: '1px solid #d8b4fe',
+                  borderRadius: '8px',
+                  padding: '0.45rem 0.75rem',
+                }}
+              >
+                <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#581c87', whiteSpace: 'nowrap' }}>
+                  ⏱️ Loop Speed: {form.featuredTickerSpeed || 60}s
+                </label>
+                <input
+                  type="range"
+                  min="15"
+                  max="180"
+                  step="5"
+                  value={form.featuredTickerSpeed || 60}
+                  onChange={(e) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      featuredTickerSpeed: Number(e.target.value),
+                    }))
+                  }
+                  style={{ width: '110px', accentColor: '#7e22ce', cursor: 'pointer' }}
+                />
+                <span style={{ fontSize: '0.7rem', color: '#64748b' }}>(Lower = Faster)</span>
+              </div>
             </div>
           </div>
 
@@ -2063,6 +2345,414 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
                   </div>
                 );
               })}
+            </div>
+          </div>
+        </div>
+
+        {/* 5. SEASONAL BILLBOARD / HORIZONTAL BANNER MANAGER (PLACED BELOW THE TICKER ON HOMEPAGE) */}
+        <div
+          style={{
+            background: '#fffbeb',
+            border: '2px solid #d97706',
+            borderRadius: '12px',
+            padding: '1.25rem',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '0.75rem',
+              marginBottom: '0.9rem',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: '1.08rem', fontWeight: 800, color: '#92400e' }}>
+                🎄 Seasonal Billboard / Horizontal Banner Manager (Placed Below Ticker on Homepage)
+              </div>
+              <div style={{ fontSize: '0.8rem', color: '#78350f', marginTop: '3px' }}>
+                Display a seasonal panoramic image with an inspirational saying or announcement directly below the Featured Works Ticker.
+                <strong style={{ marginLeft: '6px', background: '#fef3c7', padding: '2px 7px', borderRadius: '4px', border: '1px solid #f59e0b' }}>
+                  📐 Best Upload Dimensions: 2400 × 600 px (4:1 Wide Panoramic Banner — or 1920 × 480 px)
+                </strong>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+              <label
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  padding: '0.45rem 0.85rem',
+                  borderRadius: '8px',
+                  border: form.showBillboard !== false ? '2px solid #059669' : '2px solid #dc2626',
+                  background: form.showBillboard !== false ? '#ecfdf5' : '#fef2f2',
+                  color: form.showBillboard !== false ? '#065f46' : '#991b1b',
+                  fontSize: '0.8rem',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={form.showBillboard !== false}
+                  onChange={(e) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      showBillboard: e.target.checked,
+                    }))
+                  }
+                  style={{ width: '17px', height: '17px', accentColor: '#059669', cursor: 'pointer' }}
+                />
+                {form.showBillboard !== false
+                  ? '🟢 Display Billboard Banner: ON'
+                  : '🔴 Display Billboard Banner: OFF (Hidden)'}
+              </label>
+
+              <label
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                  padding: '0.45rem 0.85rem',
+                  borderRadius: '8px',
+                  border: '1px solid #d97706',
+                  background: '#ffffff',
+                  color: '#92400e',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={form.showBillboardText !== false}
+                  onChange={(e) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      showBillboardText: e.target.checked,
+                    }))
+                  }
+                  style={{ width: '16px', height: '16px', accentColor: '#d97706', cursor: 'pointer' }}
+                />
+                Show Saying / Announcement Text Overlay
+              </label>
+            </div>
+          </div>
+
+          {/* LIVE 4:1 PANORAMIC BILLBOARD PREVIEW */}
+          <div
+            style={{
+              position: 'relative',
+              width: '100%',
+              minHeight: '210px',
+              aspectRatio: '4 / 1',
+              borderRadius: '12px',
+              overflow: 'hidden',
+              background: '#050505',
+              border: '1px solid #334155',
+              marginBottom: '1rem',
+            }}
+          >
+            {form.billboardImageUrl && (
+              <img
+                src={`${form.billboardImageUrl}?w=1800&q=85&auto=format`}
+                alt="Seasonal Billboard Banner Preview"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: form.billboardFit === 'contain' ? 'contain' : 'cover',
+                  objectPosition: 'center center',
+                  display: 'block',
+                }}
+              />
+            )}
+            {form.showBillboardText !== false && (
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '1rem',
+                }}
+              >
+                <div
+                  style={{
+                    maxWidth: '640px',
+                    width: '90%',
+                    padding: '0.9rem 1.35rem',
+                    borderRadius: '12px',
+                    textAlign: 'center',
+                    backgroundColor: convertHexToRgba(
+                      form.billboardBgColor || '#091526',
+                      form.billboardBgOpacity ?? 68
+                    ),
+                    color: form.billboardTextColor || '#FFFDF9',
+                    backdropFilter:
+                      Number(form.billboardBgOpacity ?? 68) > 0 ? 'blur(8px)' : 'none',
+                    border:
+                      Number(form.billboardBgOpacity ?? 68) > 5
+                        ? '1px solid rgba(255,255,255,0.22)'
+                        : 'none',
+                    boxShadow:
+                      Number(form.billboardBgOpacity ?? 68) > 5
+                        ? '0 12px 35px rgba(0,0,0,0.65)'
+                        : 'none',
+                  }}
+                >
+                  {form.billboardKicker && (
+                    <div
+                      style={{
+                        fontSize: '0.68rem',
+                        fontFamily: 'monospace',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.2em',
+                        color: '#F7C873',
+                        marginBottom: '0.25rem',
+                      }}
+                    >
+                      {form.billboardKicker}
+                    </div>
+                  )}
+                  <div
+                    style={{
+                      fontSize: '1.15rem',
+                      fontWeight: 500,
+                      letterSpacing: '0.03em',
+                      marginBottom: form.billboardSubtext ? '0.35rem' : 0,
+                    }}
+                  >
+                    {form.billboardHeadline || 'Merry Christmas & Peace in the New Year'}
+                  </div>
+                  {form.billboardSubtext && (
+                    <div
+                      style={{
+                        fontSize: '0.78rem',
+                        lineHeight: 1.45,
+                        opacity: 0.95,
+                      }}
+                    >
+                      {form.billboardSubtext}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* BILLBOARD IMAGE UPLOAD + FIT + TEXT & COLOR CONTROLS */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+              gap: '1rem',
+            }}
+          >
+            {/* Left Box: Upload Seasonal Image & Fit Mode */}
+            <div
+              style={{
+                background: '#ffffff',
+                border: '1px solid #fcd34d',
+                borderRadius: '10px',
+                padding: '0.95rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.75rem',
+              }}
+            >
+              <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#92400e' }}>
+                🖼️ 1. Seasonal Banner Image &amp; Fit Mode
+              </div>
+              <div style={{ fontSize: '0.75rem', color: '#475569', lineHeight: 1.4 }}>
+                Upload a seasonal graphic or photograph from your computer. Ideal panoramic size is{' '}
+                <strong>2400 × 600 px (4:1 ratio)</strong> or <strong>1920 × 480 px</strong>.
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                <input
+                  type="file"
+                  accept="image/*"
+                  id="billboard-banner-upload"
+                  onChange={handleUploadBillboardImage}
+                  disabled={isUploading}
+                  style={{ display: 'none' }}
+                />
+                <label
+                  htmlFor="billboard-banner-upload"
+                  style={{
+                    padding: '0.55rem 1.05rem',
+                    borderRadius: '6px',
+                    background: isUploading ? '#94a3b8' : '#d97706',
+                    color: '#ffffff',
+                    fontWeight: 700,
+                    fontSize: '0.8rem',
+                    cursor: isUploading ? 'not-allowed' : 'pointer',
+                    display: 'inline-block',
+                  }}
+                >
+                  {isUploading ? 'Uploading Banner...' : '📤 Upload New Seasonal Banner Image'}
+                </label>
+
+                <select
+                  value={form.billboardFit || 'cover'}
+                  onChange={(e) => setForm((prev) => ({ ...prev, billboardFit: e.target.value }))}
+                  style={{
+                    padding: '0.5rem 0.65rem',
+                    borderRadius: '6px',
+                    border: '1px solid #cbd5e1',
+                    fontSize: '0.78rem',
+                    fontWeight: 600,
+                  }}
+                >
+                  <option value="cover">Fill Panoramic Frame (Cover — Recommended)</option>
+                  <option value="contain">Show Entire Uncropped Image (Contain)</option>
+                </select>
+              </div>
+
+              {/* Background Color & Opacity Slider for Billboard Text Box */}
+              <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '0.65rem', marginTop: '0.2rem' }}>
+                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.4rem' }}>
+                  🎨 Text Overlay Background Color &amp; Transparency ({form.billboardBgOpacity ?? 68}% Opacity /{' '}
+                  {100 - Number(form.billboardBgOpacity ?? 68)}% Transparent)
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                  <input
+                    type="color"
+                    value={
+                      /^#[0-9A-Fa-f]{6}$/.test(form.billboardBgColor || '')
+                        ? form.billboardBgColor
+                        : '#091526'
+                    }
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, billboardBgColor: e.target.value.toUpperCase() }))
+                    }
+                    style={{ width: '40px', height: '32px', border: '1px solid #94a3b8', borderRadius: '6px', cursor: 'pointer' }}
+                  />
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value={form.billboardBgOpacity ?? 68}
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, billboardBgOpacity: Number(e.target.value) }))
+                    }
+                    style={{ flex: 1, accentColor: '#d97706', cursor: 'pointer' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setForm((prev) => ({ ...prev, billboardBgOpacity: 0 }))}
+                    style={{
+                      padding: '0.28rem 0.55rem',
+                      borderRadius: '5px',
+                      border: '1px solid #cbd5e1',
+                      background: '#f8fafc',
+                      fontSize: '0.72rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    0% (Text Only)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setForm((prev) => ({ ...prev, billboardBgOpacity: 68 }))}
+                    style={{
+                      padding: '0.28rem 0.55rem',
+                      borderRadius: '5px',
+                      border: '1px solid #cbd5e1',
+                      background: '#f8fafc',
+                      fontSize: '0.72rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    68% (Default)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Box: Saying / Announcement Text Inputs */}
+            <div
+              style={{
+                background: '#ffffff',
+                border: '1px solid #fcd34d',
+                borderRadius: '10px',
+                padding: '0.95rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.6rem',
+              }}
+            >
+              <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#92400e' }}>
+                ✍️ 2. Inspirational Saying or Seasonal Announcement
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, color: '#334155', marginBottom: '2px' }}>
+                  Small Top Kicker / Season Badge (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={form.billboardKicker || ''}
+                  onChange={(e) => setForm((prev) => ({ ...prev, billboardKicker: e.target.value }))}
+                  placeholder="✦ Season's Greetings from Exit 16W ✦"
+                  style={{
+                    width: '100%',
+                    padding: '0.45rem 0.6rem',
+                    borderRadius: '6px',
+                    border: '1px solid #cbd5e1',
+                    fontSize: '0.8rem',
+                  }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, color: '#334155', marginBottom: '2px' }}>
+                  Main Headline / Greeting
+                </label>
+                <input
+                  type="text"
+                  value={form.billboardHeadline || ''}
+                  onChange={(e) => setForm((prev) => ({ ...prev, billboardHeadline: e.target.value }))}
+                  placeholder="Merry Christmas & Peace in the New Year"
+                  style={{
+                    width: '100%',
+                    padding: '0.45rem 0.6rem',
+                    borderRadius: '6px',
+                    border: '1px solid #cbd5e1',
+                    fontSize: '0.84rem',
+                    fontWeight: 700,
+                  }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.76rem', fontWeight: 700, color: '#334155', marginBottom: '2px' }}>
+                  Inspirational Saying / Sub-Message
+                </label>
+                <textarea
+                  rows={3}
+                  value={form.billboardSubtext || ''}
+                  onChange={(e) => setForm((prev) => ({ ...prev, billboardSubtext: e.target.value }))}
+                  placeholder="Enter your inspirational saying or seasonal announcement..."
+                  style={{
+                    width: '100%',
+                    padding: '0.45rem 0.6rem',
+                    borderRadius: '6px',
+                    border: '1px solid #cbd5e1',
+                    fontSize: '0.8rem',
+                    lineHeight: 1.4,
+                    resize: 'vertical',
+                  }}
+                />
+              </div>
             </div>
           </div>
         </div>

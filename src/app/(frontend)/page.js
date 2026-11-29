@@ -41,11 +41,12 @@ export default async function Home() {
     return (a.title || '').localeCompare(b.title || '', undefined, { numeric: true, sensitivity: 'base' })
   })
 
-  // 1. Fetch Homepage Settings (Left & Right Static Panels + Customizable Welcome Overlay)
+  // 1. Fetch Homepage Settings (Left & Right Static Panels + Customizable Welcome Overlay + Switchable Ticker + Seasonal Billboard)
   const homepage = await client.fetch(`*[_type == "homepage"][0] {
     welcomeHeadline,
     welcomeText,
     quote,
+    showFeaturedTicker,
     featuredTickerSpeed,
     showWelcomeOverlay,
     rightPanelFit,
@@ -53,6 +54,16 @@ export default async function Home() {
     welcomeBgOpacity,
     welcomeTextColor,
     welcomeBackdropBlur,
+    showBillboard,
+    billboardFit,
+    showBillboardText,
+    billboardKicker,
+    billboardHeadline,
+    billboardSubtext,
+    billboardBgColor,
+    billboardBgOpacity,
+    billboardTextColor,
+    "billboardImageUrl": billboardImage.asset->url,
     "featuredPhotos": featuredArtworks[]->{_id, title, displayTitle, slug, "url": image.asset->url, "imageUrl": image.asset->url},
     "heroImageUrl": heroImage.asset->url,
     "rightPanelImageUrl": rightPanelImage.asset->url
@@ -61,6 +72,7 @@ export default async function Home() {
   // Default Left & Right Static Images if CMS isn't filled out yet
   const defaultHeroLogo = "https://cdn.sanity.io/images/h7ncr8cq/production/eeb19431e524e43391ed803793c9a8f076b20756-1376x768.jpg"
   const defaultRightStaticImage = "https://cdn.sanity.io/images/h7ncr8cq/production/5605871a7f1ecad1d40489e4b594c093c0c8bdbe-4756x3567.jpg"
+  const defaultChristmasBillboardImage = "https://cdn.sanity.io/images/h7ncr8cq/production/2b3e3655d851abcea1a7518aa50d0abe75d1c5ae-1376x768.jpg"
   
   const heroImageUrl = homepage?.heroImageUrl || defaultHeroLogo
   const rightPanelStaticUrl =
@@ -78,6 +90,29 @@ export default async function Home() {
   const welcomeTextColor = homepage?.welcomeTextColor || '#F8FAFC'
   const welcomeBackdropBlur = homepage?.welcomeBackdropBlur !== false && welcomeBgOpacity > 0
   const welcomeOverlayBgRgba = hexToRgba(welcomeBgColor, welcomeBgOpacity)
+
+  const showFeaturedTicker = homepage?.showFeaturedTicker !== false
+  const showBillboard = homepage?.showBillboard !== false
+  const billboardImageUrl = homepage?.billboardImageUrl || defaultChristmasBillboardImage
+  const billboardFit = homepage?.billboardFit === 'contain' ? 'object-contain' : 'object-cover'
+  const showBillboardText = homepage?.showBillboardText !== false
+  const billboardKicker =
+    homepage?.billboardKicker !== undefined
+      ? homepage.billboardKicker
+      : "✦ Season's Greetings from Exit 16W ✦"
+  const billboardHeadline =
+    homepage?.billboardHeadline || 'Merry Christmas & Peace in the New Year'
+  const billboardSubtext =
+    homepage?.billboardSubtext !== undefined
+      ? homepage.billboardSubtext
+      : 'In every winter marsh and quiet snowfall, nature reminds us that stillness is where renewal begins. Wishing you and your loved ones a joyful Christmas and a wonder-filled New Year.'
+  const billboardBgColor = homepage?.billboardBgColor || '#091526'
+  const billboardBgOpacity =
+    typeof homepage?.billboardBgOpacity === 'number' && !Number.isNaN(homepage.billboardBgOpacity)
+      ? Math.max(0, Math.min(100, homepage.billboardBgOpacity))
+      : 68
+  const billboardTextColor = homepage?.billboardTextColor || '#FFFDF9'
+  const billboardOverlayBgRgba = hexToRgba(billboardBgColor, billboardBgOpacity)
 
   return (
     <main className="min-h-screen bg-black">
@@ -160,13 +195,70 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 2. FEATURED TICKER */}
-      {homepage?.featuredPhotos && homepage.featuredPhotos.length > 0 && (
+      {/* 2. FEATURED TICKER (Switchable ON / OFF from Admin Dashboard) */}
+      {showFeaturedTicker && homepage?.featuredPhotos && homepage.featuredPhotos.length > 0 && (
         <div className="w-full bg-neutral-950 border-t border-b border-neutral-800 pt-5 sm:pt-7 pb-3 sm:pb-4 text-center relative z-30">
           <h2 className="text-xl sm:text-2xl md:text-3xl font-light text-white tracking-[0.25em] sm:tracking-[0.3em] uppercase text-xs sm:text-sm">Featured Works</h2>
           <div className="w-12 h-[1px] bg-emerald-600 mx-auto mt-2 mb-4"></div>
           <FeaturedTicker artworks={homepage.featuredPhotos} speed={homepage?.featuredTickerSpeed || 60} />
         </div>
+      )}
+
+      {/* 2B. SEASONAL BILLBOARD / HORIZONTAL BANNER (Placed Below Ticker on Homepage — Switchable ON / OFF from Admin Dashboard) */}
+      {showBillboard && billboardImageUrl && (
+        <section
+          aria-label="Seasonal Billboard Announcement"
+          className="w-full bg-neutral-950 pt-4 sm:pt-6 pb-2 sm:pb-3 px-4 sm:px-6 md:px-10 lg:px-14 max-w-[2100px] mx-auto relative z-25"
+        >
+          <div className="relative w-full min-h-[210px] sm:min-h-[230px] md:min-h-[260px] lg:aspect-[4/1] lg:max-h-[380px] rounded-xl sm:rounded-2xl overflow-hidden border border-amber-400/25 shadow-[0_20px_50px_rgba(0,0,0,0.85)] bg-neutral-950 flex items-center justify-center">
+            <img
+              src={`${billboardImageUrl}?w=2400&q=92&auto=format`}
+              alt={billboardHeadline || 'The Meadow Lens Seasonal Billboard'}
+              className={`absolute inset-0 w-full h-full ${billboardFit} object-center select-none block`}
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/35 via-transparent to-black/35 pointer-events-none" />
+
+            {showBillboardText && (billboardKicker || billboardHeadline || billboardSubtext) && (
+              <div className="relative z-10 w-full flex items-center justify-center px-3 py-5 sm:px-6 sm:py-6 md:py-8">
+                <div
+                  style={{
+                    backgroundColor: billboardOverlayBgRgba,
+                    color: billboardTextColor,
+                  }}
+                  className={`max-w-3xl w-[95%] sm:w-auto px-5 py-4 sm:px-8 sm:py-5 md:px-10 md:py-6 rounded-xl sm:rounded-2xl text-center transition-colors duration-300 ${
+                    billboardBgOpacity > 0 ? 'backdrop-blur-md' : ''
+                  } ${
+                    billboardBgOpacity > 5
+                      ? 'border border-amber-200/25 shadow-[0_18px_45px_rgba(0,0,0,0.75)]'
+                      : ''
+                  }`}
+                >
+                  {billboardKicker && (
+                    <span className="block font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] sm:tracking-[0.28em] text-[#F7C873] mb-1.5 drop-shadow">
+                      {billboardKicker}
+                    </span>
+                  )}
+                  {billboardHeadline && (
+                    <h2
+                      style={{ color: billboardTextColor }}
+                      className="text-lg sm:text-2xl md:text-3xl font-light tracking-wide leading-snug drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]"
+                    >
+                      {billboardHeadline}
+                    </h2>
+                  )}
+                  {billboardSubtext && (
+                    <p
+                      style={{ color: billboardTextColor }}
+                      className="mt-2 sm:mt-2.5 text-xs sm:text-sm md:text-[15px] font-light leading-relaxed opacity-95 max-w-2xl mx-auto"
+                    >
+                      {billboardSubtext}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
       )}
 
       {/* 3. VENUES TILE GRID */}
@@ -241,14 +333,14 @@ export default async function Home() {
                 A–Z Field Guide
               </span>
               <h3 className="text-lg sm:text-xl text-white font-light tracking-wider uppercase mb-2">
-                Species Index
+                Content Index
               </h3>
               <p className="text-neutral-400 text-xs leading-relaxed font-light">
                 Browse the complete alphabetical catalog of birds, mammals, flora, and fauna.
               </p>
             </div>
             <span className="mt-5 sm:mt-6 text-[10px] font-mono uppercase tracking-widest text-white/60 group-hover:text-white">
-              Browse Species &rarr;
+              Browse Content Index &rarr;
             </span>
           </Link>
 

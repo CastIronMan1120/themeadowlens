@@ -4,7 +4,11 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-export default function Navigation({ categories }) {
+export default function Navigation({
+  categories,
+  sloganLine1 = 'WOW-FACTOR: PHOTOGRAPHY OF BIRDS, WILDLIFE & NATURE',
+  sloganLine2 = '— WITH SPECIAL FOCUS ON THE NEW JERSEY MEADOWLANDS',
+}) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const pathname = usePathname()
@@ -50,12 +54,12 @@ export default function Navigation({ categories }) {
         >
           <div className="w-full max-w-[2100px] mx-auto px-3 sm:px-6 md:px-10 lg:px-14 flex flex-col">
             
-            {/* Row 1: Primary Title & Desktop Navigation aligned to the exact visual bottom of the letters */}
+            {/* Row 1: Primary Title & Desktop Navigation aligned to the exact visual bottom of the letters right down on the gray line */}
             <div className="flex items-end justify-between gap-2 sm:gap-4 w-full">
               {/* Brand Title: "The" (White), "Meadow" (Sage Marsh Green #9AB17A), "Lens" (Dusk Gold #F7C873) */}
-              <Link href="/" className="group relative z-50 min-w-0 shrink pr-1 sm:pr-2">
+              <Link href="/" className="group relative z-50 min-w-0 shrink pr-1 sm:pr-2 block">
                 <h1 
-                  className="leading-[1.04] pt-0.5 -mb-[4px] xs:-mb-[5px] sm:-mb-[8px] md:-mb-[9px] xl:-mb-[11px] whitespace-nowrap tracking-normal font-normal drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] transition-opacity duration-200 group-hover:opacity-90 text-[clamp(1.25rem,6.1vw,1.7rem)] sm:text-4xl md:text-[46px] xl:text-[54px]"
+                  className="leading-none -mb-[0.27em] whitespace-nowrap tracking-normal font-normal drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] transition-opacity duration-200 group-hover:opacity-90 text-[clamp(1.25rem,6.1vw,1.7rem)] sm:text-4xl md:text-[46px] xl:text-[54px]"
                   style={{ fontFamily: 'var(--font-logo)' }}
                 >
                   <span className="text-white">The </span>
@@ -65,14 +69,14 @@ export default function Navigation({ categories }) {
               </Link>
 
               {/* Desktop Navigation — visual bottom of text aligned on the exact same horizontal line as the bottom of "The Meadow Lens" */}
-              <div className="hidden lg:flex items-center space-x-6 xl:space-x-9 shrink-0 leading-none">
+              <div className="hidden lg:flex items-end space-x-6 xl:space-x-9 shrink-0 leading-none pb-[1px]">
                 
                 <Link href="/" className="text-white uppercase tracking-widest text-xs font-semibold leading-none hover:text-[#9AB17A] transition-colors">
                   HOME
                 </Link>
 
                 <Link href="/bird-index" className="text-white uppercase tracking-widest text-xs font-semibold leading-none hover:text-[#9AB17A] transition-colors">
-                  Species Index
+                  Content Index
                 </Link>
 
                 <Link href="/category/guest-photos" className="text-white uppercase tracking-widest text-xs font-semibold leading-none hover:text-[#9AB17A] transition-colors">
@@ -97,7 +101,7 @@ export default function Navigation({ categories }) {
               <button 
                 type="button"
                 aria-label="Open Navigation Menu"
-                className="lg:hidden shrink-0 mb-0.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-black/70 border border-white/20 text-white uppercase tracking-widest text-[10px] sm:text-[11px] font-mono font-semibold drop-shadow-md z-50 flex items-center gap-1.5 sm:gap-2 active:scale-95 transition-transform"
+                className="lg:hidden shrink-0 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-black/70 border border-white/20 text-white uppercase tracking-widest text-[10px] sm:text-[11px] font-mono font-semibold drop-shadow-md z-50 flex items-center gap-1.5 sm:gap-2 active:scale-95 transition-transform"
                 onClick={() => setMobileMenuOpen(true)}
               >
                 <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -107,10 +111,10 @@ export default function Navigation({ categories }) {
               </button>
             </div>
 
-            {/* Full-width light gray separating line (6pt / 6px) below the page title and right-hand menu */}
+            {/* Full-width light gray separating line (6pt / 6px) tightened directly below the page title and right-hand menu */}
             <div
               aria-hidden="true"
-              className="w-full h-[5px] sm:h-[6px] bg-neutral-400/85 mt-1.5 sm:mt-2 rounded-[1px]"
+              className="w-full h-[5px] sm:h-[6px] bg-neutral-400/85 mt-1 rounded-[1px]"
             />
 
             {/* Row 2: Tightened, wider-tracked 2-line Slogan + [Explore The Venues] [Meet David] + Shutter Blade Icon */}
@@ -125,8 +129,8 @@ export default function Navigation({ categories }) {
                   tabIndex={-1}
                   className="block text-neutral-200 font-mono text-[clamp(7.5px,2.2vw,10px)] sm:text-[10.5px] md:text-[11.5px] xl:text-[12.5px] uppercase tracking-[0.04em] xs:tracking-[0.09em] sm:tracking-[0.25em] md:tracking-[0.27em] drop-shadow-md leading-[1.22] sm:leading-[1.15] hover:text-white transition-colors"
                 >
-                  <span className="block truncate sm:whitespace-normal">&ldquo;Wow Factor&rdquo; Photography of Birds, Wildlife &amp; Nature</span>
-                  <span className="block pl-1 sm:pl-3 truncate sm:whitespace-normal">&mdash; Centered on the New Jersey Meadowlands</span>
+                  <span className="block truncate sm:whitespace-normal">{sloganLine1}</span>
+                  <span className="block pl-1 sm:pl-3 truncate sm:whitespace-normal">{sloganLine2}</span>
                 </Link>
 
                 {/* Action Buttons + Tiny Shutter Blade Graphic under the Slogan */}
@@ -210,7 +214,7 @@ export default function Navigation({ categories }) {
             Explore The Venues
           </Link>
           <Link href="/bird-index" onClick={() => setMobileMenuOpen(false)} className="text-2xl sm:text-3xl font-light text-white/85 hover:text-white transition-colors">
-            Species Index (A–Z)
+            Content Index (A–Z)
           </Link>
           <Link href="/category/guest-photos" onClick={() => setMobileMenuOpen(false)} className="text-2xl sm:text-3xl font-light text-emerald-300 hover:text-white transition-colors">
             Guest Photos

@@ -19,15 +19,31 @@ export default async function FrontendLayout({ children }) {
     ...,
     "menuImageUrl": menuImage.asset->url
   }`
-  const categories = await client.fetch(categoriesQuery)
+  const homepageSloganQuery = `*[_type == "homepage"][0] {
+    sloganLine1,
+    sloganLine2
+  }`
+  const [categories, hpSlogan] = await Promise.all([
+    client.fetch(categoriesQuery),
+    client.fetch(homepageSloganQuery),
+  ])
+
+  const sloganLine1 =
+    hpSlogan?.sloganLine1 || 'WOW-FACTOR: PHOTOGRAPHY OF BIRDS, WILDLIFE & NATURE'
+  const sloganLine2 =
+    hpSlogan?.sloganLine2 || '— WITH SPECIAL FOCUS ON THE NEW JERSEY MEADOWLANDS'
 
   return (
     <div className={`min-h-screen w-full max-w-[100vw] overflow-x-hidden flex flex-col antialiased ${modernLove.variable}`}>
-      <Navigation categories={categories} />
+      <Navigation
+        categories={categories}
+        sloganLine1={sloganLine1}
+        sloganLine2={sloganLine2}
+      />
       <main className="flex-grow flex flex-col w-full max-w-[100vw] overflow-x-hidden">
         {children}
       </main>
-      <Footer />
+      <Footer sloganLine1={sloganLine1} sloganLine2={sloganLine2} />
       <PageViewTracker />
       <Suspense fallback={null}>
         <GlobalInquiryModal />

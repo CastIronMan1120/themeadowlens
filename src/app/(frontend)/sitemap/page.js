@@ -169,7 +169,7 @@ export default async function SitemapPage() {
               </li>
               <li>
                 <Link href="/bird-index" className="text-sm sm:text-base text-neutral-300 hover:text-white transition-colors flex flex-wrap justify-between items-center gap-2">
-                  <span>Species Index (A–Z Glossary)</span>
+                  <span>Content Index (A–Z Glossary)</span>
                   <span className="text-[11px] sm:text-xs font-mono text-neutral-500">/bird-index</span>
                 </Link>
               </li>
@@ -366,10 +366,10 @@ export default async function SitemapPage() {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-white/10">
               <div>
                 <span className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] text-teal-400 block mb-1">
-                  Ornithological Species Index
+                  Content Index
                 </span>
                 <h2 className="text-xl sm:text-2xl md:text-3xl font-light tracking-widest uppercase text-white">
-                  Active Bird Species Pages ({activeSpecies.length})
+                  Active Content Index Pages ({activeSpecies.length})
                 </h2>
               </div>
               <Link
