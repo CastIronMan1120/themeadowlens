@@ -108,21 +108,72 @@ const artwork = {
       validation: Rule => Rule.required()
     },
     {
+      name: 'mediaType',
+      title: 'Media Format (Photo or Video)',
+      type: 'string',
+      group: 'content',
+      options: {
+        list: [
+          { title: 'Photograph (Image)', value: 'image' },
+          { title: 'Video (.mp4 / .mov / .webm or YouTube/Vimeo)', value: 'video' }
+        ],
+        layout: 'radio'
+      },
+      initialValue: 'image',
+      description: 'Choose "Video" when uploading a video file or linking a YouTube/Vimeo wildlife clip.'
+    },
+    {
       name: 'image',
-      title: 'Photograph',
+      title: 'Photograph (or Video Poster Thumbnail)',
       type: 'image',
+      group: 'content',
       options: {
         hotspot: true,
       },
-      validation: Rule => Rule.required()
+      description: 'Required for photographs. For videos, automatically generated on upload or upload a custom cover frame.',
+      validation: Rule =>
+        Rule.custom((val, ctx) => {
+          const doc = ctx?.document
+          if (doc?.mediaType === 'video' || doc?.videoFile?.asset || doc?.videoUrl) return true
+          return val ? true : 'Photograph is required for image artworks'
+        })
+    },
+    {
+      name: 'videoFile',
+      title: 'Video File (.mp4, .mov, .webm)',
+      type: 'file',
+      group: 'content',
+      options: {
+        accept: 'video/mp4,video/quicktime,video/webm'
+      },
+      description: 'Upload an MP4, MOV, or WebM video clip directly to Sanity CDN (recommended under 40 MB compressed H.264 MP4 for fast streaming & Free Plan bandwidth).'
+    },
+    {
+      name: 'videoUrl',
+      title: 'External Video URL (Optional — YouTube or Vimeo)',
+      type: 'url',
+      group: 'content',
+      description: 'Optional YouTube or Vimeo link for longer or 4K videos (uses 0 MB of Sanity storage/bandwidth).'
+    },
+    {
+      name: 'spotlightOnly',
+      title: 'In the Spotlight Ticker Only (Do Not Show Inside a Venue)',
+      type: 'boolean',
+      group: 'content',
+      initialValue: false,
+      description: 'When enabled, this piece appears in the Homepage "In the Spotlight" ticker without being duplicated into any Venue.'
     },
     {
       name: 'category',
       title: 'Main Category',
       type: 'reference',
       to: [{ type: 'category' }],
-      description: 'Select the primary category for this piece (e.g., Birds, Cityscape)',
-      validation: Rule => Rule.required()
+      description: 'Select the primary category for this piece (e.g., Birds, Cityscape, Video)',
+      validation: Rule =>
+        Rule.custom((val, ctx) => {
+          if (ctx?.document?.spotlightOnly) return true
+          return val ? true : 'Main Category is required unless marked Spotlight Only'
+        })
     },
     {
       name: 'subcategory',

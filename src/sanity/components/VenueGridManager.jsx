@@ -233,6 +233,10 @@ export function VenueGridManager({
         _createdAt,
         image,
         "imageUrl": image.asset->url,
+        mediaType,
+        videoUrl,
+        "videoFileUrl": videoFile.asset->url,
+        spotlightOnly,
         "categoryId": category._ref,
         "categoryTitle": category->title,
         "categoryParentTitle": category->parentCategory->title,
@@ -254,7 +258,7 @@ export function VenueGridManager({
       }`;
 
       if (viewMode === 'warehouse') {
-        artQuery = `*[_type == "artwork" && !defined(category)] ${projection}`;
+        artQuery = `*[_type == "artwork" && !defined(category) && spotlightOnly != true] ${projection}`;
       } else if (viewMode === 'all') {
         artQuery = `*[_type == "artwork"] ${projection}`;
       } else if (viewMode === 'venue' && activeVenueId) {
@@ -531,7 +535,72 @@ export function VenueGridManager({
     return { cleanCaption, canonicalSpecies, year: fullYear, rawBaseName };
   };
 
-  // --- 1. UPLOAD NEW PHOTOS TO WAREHOUSE (OR ACTIVE VENUE) ---
+  // Helper: Automatically capture a high-res JPEG poster frame from an uploaded video file
+  const extractVideoPosterBlob = (videoFile) =>
+    new Promise((resolve) => {
+      try {
+        const video = document.createElement('video');
+        video.preload = 'metadata';
+        video.muted = true;
+        video.playsInline = true;
+        const objectUrl = URL.createObjectURL(videoFile);
+        video.src = objectUrl;
+
+        const cleanup = () => {
+          try {
+            URL.revokeObjectURL(objectUrl);
+          } catch (_) {}
+        };
+
+        const timer = setTimeout(() => {
+          cleanup();
+          resolve(null);
+        }, 8000);
+
+        video.onloadeddata = () => {
+          try {
+            const seekTime = Math.min(0.6, Math.max(0.05, (video.duration || 1) * 0.1));
+            video.currentTime = seekTime;
+          } catch (_) {
+            video.currentTime = 0;
+          }
+        };
+
+        video.onseeked = () => {
+          clearTimeout(timer);
+          try {
+            const canvas = document.createElement('canvas');
+            const maxW = 1600;
+            const scale = video.videoWidth > maxW ? maxW / video.videoWidth : 1;
+            canvas.width = Math.max(320, Math.round((video.videoWidth || 1280) * scale));
+            canvas.height = Math.max(180, Math.round((video.videoHeight || 720) * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(
+              (blob) => {
+                cleanup();
+                resolve(blob || null);
+              },
+              'image/jpeg',
+              0.9
+            );
+          } catch (_) {
+            cleanup();
+            resolve(null);
+          }
+        };
+
+        video.onerror = () => {
+          clearTimeout(timer);
+          cleanup();
+          resolve(null);
+        };
+      } catch (_) {
+        resolve(null);
+      }
+    });
+
+  // --- 1. UPLOAD NEW PHOTOS OR VIDEOS TO WAREHOUSE (OR ACTIVE VENUE) ---
   const handleUpload = async (e) => {
     const files = Array.from(e.target.files);
     if (files.length === 0) return;
@@ -549,13 +618,17 @@ export function VenueGridManager({
     // so duplicates within the SAME venue/warehouse are prevented, while allowing a file to exist in a different venue!
     const existingScopeDocs = await client.fetch(
       targetCatId
-        ? `*[_type == "artwork" && (category._ref == $venueId || subcategory._ref == $venueId)]{ _id, fileName, "originalFilename": image.asset->originalFilename, title }`
-        : `*[_type == "artwork" && !defined(category)]{ _id, fileName, "originalFilename": image.asset->originalFilename, title }`,
+        ? `*[_type == "artwork" && (category._ref == $venueId || subcategory._ref == $venueId)]{ _id, fileName, "originalFilename": coalesce(image.asset->originalFilename, videoFile.asset->originalFilename), title }`
+        : `*[_type == "artwork" && !defined(category) && spotlightOnly != true]{ _id, fileName, "originalFilename": coalesce(image.asset->originalFilename, videoFile.asset->originalFilename), title }`,
       targetCatId ? { venueId: targetCatId } : {}
     );
     const seenInBatch = [];
 
     for (const file of files) {
+      const isVideoFile =
+        (file.type && file.type.startsWith('video/')) ||
+        /\.(mp4|mov|webm|m4v)$/i.test(file.name || '');
+
       const { cleanCaption, canonicalSpecies, year } = extractPhotoMetadataFromFilename(
         file.name,
         targetCatId
@@ -576,7 +649,25 @@ export function VenueGridManager({
       seenInBatch.push(file.name);
 
       try {
-        const asset = await client.assets.upload('image', file, { filename: file.name });
+        let imageAssetRef = null;
+        let videoAssetRef = null;
+
+        if (isVideoFile) {
+          const videoAsset = await client.assets.upload('file', file, { filename: file.name });
+          videoAssetRef = videoAsset._id;
+          const posterBlob = await extractVideoPosterBlob(file);
+          if (posterBlob) {
+            const posterAsset = await client.assets.upload('image', posterBlob, {
+              filename: `${cleanCaption}-poster.jpg`,
+              contentType: 'image/jpeg',
+            });
+            imageAssetRef = posterAsset._id;
+          }
+        } else {
+          const asset = await client.assets.upload('image', file, { filename: file.name });
+          imageAssetRef = asset._id;
+        }
+
         const draftId = `drafts.${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2)}`;
         const targetCategoryRef = targetCatId
           ? { _type: 'reference', _ref: targetCatId }
@@ -591,6 +682,7 @@ export function VenueGridManager({
         await client.create({
           _id: targetCategoryRef ? draftId.replace(/^drafts\./, '') : draftId,
           _type: 'artwork',
+          mediaType: isVideoFile ? 'video' : 'image',
           title: cleanCaption,
           displayTitle: cleanCaption,
           caption: cleanCaption,
@@ -599,13 +691,18 @@ export function VenueGridManager({
           ...(year ? { year } : {}),
           fileName: file.name,
           slug: { _type: 'slug', current: makeSlug(cleanCaption) },
-          image: { _type: 'image', asset: { _ref: asset._id } },
+          ...(imageAssetRef
+            ? { image: { _type: 'image', asset: { _type: 'reference', _ref: imageAssetRef } } }
+            : {}),
+          ...(videoAssetRef
+            ? { videoFile: { _type: 'file', asset: { _type: 'reference', _ref: videoAssetRef } } }
+            : {}),
           seo: {
-            metaTitle: `${cleanCaption} — ${venueTitle} (${yearLabel}Study #${studyCode}) | The Meadow Lens`,
-            metaDescription: `Collector fine art photograph "${cleanCaption}" (${yearLabel}${venueTitle} Exhibition, Study #${studyCode}) captured in the New Jersey Meadowlands by David McClure.`,
+            metaTitle: `${cleanCaption} — ${venueTitle} (${yearLabel}${isVideoFile ? 'Video' : `Study #${studyCode}`}) | The Meadow Lens`,
+            metaDescription: `Collector fine art ${isVideoFile ? 'wildlife video' : 'photograph'} "${cleanCaption}" (${yearLabel}${venueTitle} Exhibition, Study #${studyCode}) captured in the New Jersey Meadowlands by David McClure.`,
             keywords: [
               cleanCaption,
-              canonicalSpecies && `${canonicalSpecies} Photography`,
+              canonicalSpecies && `${canonicalSpecies} ${isVideoFile ? 'Video' : 'Photography'}`,
               `${cleanCaption} ${venueTitle}`,
               `${cleanCaption} Study ${studyCode}`,
               venueTitle,
@@ -627,7 +724,7 @@ export function VenueGridManager({
     fetchData();
     e.target.value = null;
 
-    let msg = `Upload Complete!\nSuccessfully uploaded: ${uploadedCount} photo(s) with automatic Caption, Species & Full File Name tracking.`;
+    let msg = `Upload Complete!\nSuccessfully uploaded: ${uploadedCount} file(s) (photos/videos) with automatic Caption, Species & Full File Name tracking.`;
     if (skippedCount > 0) {
       msg +=
         `\n\nBlocked ${skippedCount} duplicate file(s) already in ${targetCatId ? `"${venueTitle}"` : 'Unassigned Warehouse'}:\n` +
@@ -1410,7 +1507,7 @@ export function VenueGridManager({
     const cleanId = art._id.replace(/^drafts\./, '');
     if (art._id.startsWith('drafts.') && !art.categoryId) {
       window.alert(
-        'Please assign this Warehouse draft photo to a Venue first before adding it to the live Homepage Featured Works Ticker.'
+        'Please assign this Warehouse draft photo to a Venue first before adding it to the live Homepage "In the Spotlight" Ticker.'
       );
       return;
     }
@@ -2067,7 +2164,7 @@ export function VenueGridManager({
           <input
             type="file"
             multiple
-            accept="image/*"
+            accept="image/*,video/mp4,video/quicktime,video/webm"
             onChange={handleUpload}
             disabled={isUploading}
             style={{ display: 'none' }}
@@ -2089,8 +2186,8 @@ export function VenueGridManager({
             {isUploading
               ? 'Uploading & Checking Duplicates...'
               : viewMode === 'venue' && activeVenueObj
-              ? `+ Upload Directly to "${activeVenueObj.title}"`
-              : '+ Upload New Photos to Warehouse'}
+              ? `+ Upload Photos / Videos to "${activeVenueObj.title}"`
+              : '+ Upload Photos / Videos to Warehouse'}
           </label>
         </div>
       </div>
@@ -2779,6 +2876,23 @@ export function VenueGridManager({
                     🔎 Loupe
                   </button>
                 </div>
+              ) : art.mediaType === 'video' || art.videoFileUrl || art.videoUrl ? (
+                <div
+                  style={{
+                    width: '100%',
+                    height: imgHeight,
+                    background: '#0f172a',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#e2e8f0',
+                    gap: '0.35rem',
+                  }}
+                >
+                  <span style={{ fontSize: '2rem' }}>🎬</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em' }}>VIDEO FILE</span>
+                </div>
               ) : (
                 <div
                   style={{
@@ -2797,7 +2911,7 @@ export function VenueGridManager({
 
               {/* PHOTO DETAILS FOOTER */}
               <div style={{ padding: '0.75rem 0.9rem', background: '#fff', borderTop: '1px solid #f1f5f9' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', gap: '4px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', gap: '4px', flexWrap: 'wrap' }}>
                   <span
                     style={{
                       fontSize: '0.68rem',
@@ -2810,6 +2924,20 @@ export function VenueGridManager({
                   >
                     {!art._id.startsWith('drafts.') && art.categoryTitle ? '● LIVE ON SITE' : '● UNPUBLISHED DRAFT'}
                   </span>
+                  {(art.mediaType === 'video' || art.videoFileUrl || art.videoUrl) && (
+                    <span
+                      style={{
+                        fontSize: '0.66rem',
+                        fontWeight: 800,
+                        padding: '2px 6px',
+                        borderRadius: '4px',
+                        background: '#dbeafe',
+                        color: '#1e40af',
+                      }}
+                    >
+                      🎬 VIDEO
+                    </span>
+                  )}
                   {art.seo?.metaTitle && (
                     <span style={{ fontSize: '0.68rem', fontWeight: 600, color: '#2563eb' }}>
                       ✓ SEO Ready
@@ -2953,13 +3081,13 @@ export function VenueGridManager({
                       }}
                       title={
                         tickerIdsSet.has(art._id.replace(/^drafts\./, ''))
-                          ? 'Currently in the Homepage Featured Works Ticker — Click to remove from ticker'
-                          : 'Click to add this photograph to the Homepage Featured Works Ticker'
+                          ? 'Currently in the Homepage "In the Spotlight" Ticker — Click to remove from ticker'
+                          : 'Click to add this photograph to the Homepage "In the Spotlight" Ticker'
                       }
                     >
                       {tickerIdsSet.has(art._id.replace(/^drafts\./, ''))
-                        ? '🎞️ In Ticker ✓'
-                        : '🎞️ + Ticker'}
+                        ? '🎞️ In Spotlight ✓'
+                        : '🎞️ + Spotlight'}
                     </button>
                   )}
                   {art.slug?.current && !art._id.startsWith('drafts.') && (

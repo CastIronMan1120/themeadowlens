@@ -157,7 +157,7 @@ function FeaturedTickerArrayInput(props) {
 
   const [galleryArtworks, setGalleryArtworks] = useState([])
   const [categories, setCategories] = useState([])
-  const [uploadVenueId, setUploadVenueId] = useState('')
+  const [uploadVenueId, setUploadVenueId] = useState('__SPOTLIGHT_ONLY__')
   const [searchQuery, setSearchQuery] = useState('')
   const [venueFilter, setVenueFilter] = useState('')
   const [isUploading, setIsUploading] = useState(false)
@@ -171,6 +171,7 @@ function FeaturedTickerArrayInput(props) {
           title,
           displayTitle,
           species,
+          spotlightOnly,
           "fileName": coalesce(fileName, image.asset->originalFilename, title),
           "imageUrl": image.asset->url,
           "categoryId": category._ref,
@@ -190,9 +191,6 @@ function FeaturedTickerArrayInput(props) {
         if (!mounted) return
         setGalleryArtworks(arts || [])
         setCategories(cats || [])
-        if (cats && cats.length > 0) {
-          setUploadVenueId((prev) => prev || cats[0]._id)
-        }
       })
       .catch((err) => console.error('Error loading ticker input options:', err))
     return () => {
@@ -258,13 +256,10 @@ function FeaturedTickerArrayInput(props) {
   const handleDirectUpload = async (e) => {
     const files = Array.from(e.target.files || [])
     if (files.length === 0) return
-    const chosenCatId = uploadVenueId || categories[0]?._id || ''
-    if (!chosenCatId) {
-      window.alert('Please select a destination Venue for the uploaded photo(s).')
-      return
-    }
-    const venueObj = categories.find((c) => c._id === chosenCatId)
-    const venueTitle = venueObj?.title || 'The Meadowlands'
+    const isSpotlightOnly = !uploadVenueId || uploadVenueId === '__SPOTLIGHT_ONLY__'
+    const chosenCatId = isSpotlightOnly ? '' : uploadVenueId
+    const venueObj = chosenCatId ? categories.find((c) => c._id === chosenCatId) : null
+    const venueTitle = isSpotlightOnly ? '' : venueObj?.title || 'The Meadowlands'
 
     setIsUploading(true)
     const addedRefs = []
@@ -305,7 +300,9 @@ function FeaturedTickerArrayInput(props) {
           location: 'The Meadowlands, New Jersey',
           slug: { _type: 'slug', current: slugCurrent },
           image: { _type: 'image', asset: { _type: 'reference', _ref: asset._id } },
-          category: { _type: 'reference', _ref: chosenCatId },
+          ...(isSpotlightOnly
+            ? { spotlightOnly: true }
+            : { category: { _type: 'reference', _ref: chosenCatId }, spotlightOnly: false }),
           size: 'Standard 4:3',
           roomSetting: 'living-room',
           status: 'available',
@@ -317,6 +314,7 @@ function FeaturedTickerArrayInput(props) {
           title: cleanCaption,
           displayTitle: cleanCaption,
           species: cleanCaption,
+          spotlightOnly: isSpotlightOnly,
           fileName: file.name,
           imageUrl: asset.url,
           categoryId: chosenCatId,
@@ -510,7 +508,7 @@ function FeaturedTickerArrayInput(props) {
         }}
       >
         <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#581c87' }}>
-          📤 Upload New Photo(s) Directly Into Ticker:
+          📤 Upload New Photo(s) Directly Into &ldquo;In the Spotlight&rdquo; Ticker:
         </div>
         <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
           <select
@@ -525,6 +523,9 @@ function FeaturedTickerArrayInput(props) {
               background: '#fff',
             }}
           >
+            <option value="__SPOTLIGHT_ONLY__">
+              ★ In the Spotlight Only (Do Not Duplicate Into Any Venue)
+            </option>
             {categories.map((c) => (
               <option key={c._id} value={c._id}>
                 {c.parentTitle ? `${c.parentTitle} ▸ ` : ''}
@@ -787,26 +788,26 @@ export const homepage = {
     },
     {
       name: 'showFeaturedTicker',
-      title: 'Display Featured Works Ticker on Homepage (ON / OFF)',
+      title: 'Display "In the Spotlight" Ticker on Homepage (ON / OFF)',
       type: 'boolean',
       initialValue: true,
-      description: 'Switch the scrolling Featured Works Ticker ON or OFF on the Homepage without losing your saved ticker photo lineup.'
+      description: 'Switch the scrolling "In the Spotlight" Ticker ON or OFF on the Homepage without losing your saved ticker photo lineup.'
     },
     {
       name: 'featuredArtworks',
-      title: 'Featured Ticker Photos',
+      title: '"In the Spotlight" Ticker Photos',
       type: 'array',
       of: [{ type: 'reference', to: [{ type: 'artwork' }] }],
       components: {
         input: FeaturedTickerArrayInput,
       },
-      description: 'Hand-select or upload the exact photographs/products you want to scroll in the Featured Works Ticker on the homepage.'
+      description: 'Hand-select or upload the exact photographs/products you want to scroll in the "In the Spotlight" Ticker on the homepage.'
     },
     {
       name: 'featuredTickerSpeed',
-      title: 'Featured Works Ticker Speed (Seconds)',
+      title: '"In the Spotlight" Ticker Speed (Seconds)',
       type: 'number',
-      description: 'How many seconds it takes for the FEATURED WORKS ticker to complete one loop. Default is 60 (lower is faster).',
+      description: 'How many seconds it takes for the IN THE SPOTLIGHT ticker to complete one loop. Default is 60 (lower is faster).',
       initialValue: 60,
       validation: (Rule) => Rule.min(10).max(300)
     },
@@ -815,7 +816,7 @@ export const homepage = {
       title: 'Display Seasonal Billboard / Horizontal Banner Below Ticker (ON / OFF)',
       type: 'boolean',
       initialValue: true,
-      description: 'Switch the Seasonal Billboard / Horizontal Banner ON or OFF on the Homepage (placed directly below the Featured Works Ticker).'
+      description: 'Switch the Seasonal Billboard / Horizontal Banner ON or OFF on the Homepage (placed directly below the "In the Spotlight" Ticker).'
     },
     {
       name: 'billboardImage',

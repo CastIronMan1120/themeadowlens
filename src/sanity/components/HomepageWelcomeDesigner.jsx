@@ -108,7 +108,7 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
   const [gallerySearch, setGallerySearch] = useState('');
   const [tickerSearch, setTickerSearch] = useState('');
   const [tickerVenueFilter, setTickerVenueFilter] = useState('');
-  const [tickerUploadVenueId, setTickerUploadVenueId] = useState('');
+  const [tickerUploadVenueId, setTickerUploadVenueId] = useState('__SPOTLIGHT_ONLY__');
 
   const [form, setForm] = useState({
     _id: 'homepage',
@@ -371,9 +371,6 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
 
       setGalleryOptions(list || []);
       setCategories(rawCats || []);
-      if (rawCats && rawCats.length > 0) {
-        setTickerUploadVenueId((prev) => prev || rawCats[0]._id);
-      }
     } catch (err) {
       console.error('Error loading HomepageWelcomeDesigner data:', err);
     } finally {
@@ -498,15 +495,12 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
-    const chosenCatId = tickerUploadVenueId || categories[0]?._id || '';
-    if (!chosenCatId) {
-      window.alert('Please select a destination Venue / Sub-Venue for the uploaded ticker photo(s).');
-      return;
-    }
-
-    const venueObj = categories.find((c) => c._id === chosenCatId);
-    const venueTitle = venueObj?.title || 'The Meadowlands';
-    const parentVenueTitle = venueObj?.parentTitle || '';
+    const isSpotlightOnly = !tickerUploadVenueId || tickerUploadVenueId === '__SPOTLIGHT_ONLY__';
+    const chosenCatId = isSpotlightOnly ? '' : tickerUploadVenueId;
+    const venueObj = chosenCatId ? categories.find((c) => c._id === chosenCatId) : null;
+    const venueTitle = isSpotlightOnly ? '' : venueObj?.title || 'The Meadowlands';
+    const parentVenueTitle = isSpotlightOnly ? '' : venueObj?.parentTitle || '';
+    const seoVenueLabel = venueTitle || 'In the Spotlight';
 
     setIsUploadingTicker(true);
     const newlyCreatedItems = [];
@@ -542,27 +536,29 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
           fileName: file.name,
           slug: { _type: 'slug', current: slugCurrent },
           image: { _type: 'image', asset: { _type: 'reference', _ref: asset._id } },
-          category: { _type: 'reference', _ref: chosenCatId },
+          ...(isSpotlightOnly
+            ? { spotlightOnly: true }
+            : { category: { _type: 'reference', _ref: chosenCatId }, spotlightOnly: false }),
           size: 'Standard 4:3',
           roomSetting: 'living-room',
           status: 'available',
           seo: {
             metaTitle:
-              `${cleanCaption} — ${venueTitle} (${yearLabel}Study #${studyCode}) | The Meadow Lens`.slice(
+              `${cleanCaption} — ${seoVenueLabel} (${yearLabel}Study #${studyCode}) | The Meadow Lens`.slice(
                 0,
                 60
               ),
             metaDescription:
-              `Collector fine art photograph "${cleanCaption}" (${yearLabel}${venueTitle} Exhibition, Study #${studyCode}) captured in the New Jersey Meadowlands by David McClure.`.slice(
+              `Collector fine art photograph "${cleanCaption}" (${yearLabel}${seoVenueLabel} Exhibition, Study #${studyCode}) captured in the New Jersey Meadowlands by David McClure.`.slice(
                 0,
                 160
               ),
             keywords: [
               cleanCaption,
               canonicalSpecies && `${canonicalSpecies} Photography`,
-              `${cleanCaption} ${venueTitle}`,
+              `${cleanCaption} ${seoVenueLabel}`,
               `${cleanCaption} Study ${studyCode}`,
-              venueTitle,
+              seoVenueLabel,
               'The Meadowlands',
               'Atlantic Flyway',
               'David McClure',
@@ -794,7 +790,7 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
             🏠 Homepage Panels, Slogan, Ticker &amp; Seasonal Billboard Designer
           </h2>
           <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.84rem', color: '#475569' }}>
-            Manage the Top Header Slogan, Left &amp; Right 16:9 static panels, Welcome overlay, Featured Works Ticker (ON/OFF), and Seasonal Billboard Banner.
+            Manage the Top Header Slogan, Left &amp; Right 16:9 static panels, Welcome overlay, &ldquo;In the Spotlight&rdquo; Ticker (ON/OFF), and Seasonal Billboard Banner.
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
@@ -1752,7 +1748,7 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
           >
             <div>
               <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#581c87' }}>
-                🎞️ Featured Works Ticker Manager ({form.featuredArtworksList.length}{' '}
+                🎞️ &ldquo;In the Spotlight&rdquo; Ticker Manager ({form.featuredArtworksList.length}{' '}
                 {form.featuredArtworksList.length === 1 ? 'Photograph' : 'Photographs'} in Ticker)
               </div>
               <div style={{ fontSize: '0.79rem', color: '#6b21a8', marginTop: '2px' }}>
@@ -1866,7 +1862,7 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
                   borderRadius: '8px',
                 }}
               >
-                No photographs are currently in the Featured Works Ticker. Use the Direct Upload box or Gallery Picker below to add photos!
+                No photographs are currently in the &ldquo;In the Spotlight&rdquo; Ticker. Use the Direct Upload box or Gallery Picker below to add photos!
               </div>
             ) : (
               <div
@@ -2075,10 +2071,10 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
           >
             <div style={{ flex: '1 1 320px' }}>
               <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#581c87' }}>
-                📤 Upload New Photograph(s) Directly From Computer Into the Ticker
+                📤 Upload New Photograph(s) Directly From Computer Into &ldquo;In the Spotlight&rdquo; Ticker
               </div>
               <div style={{ fontSize: '0.75rem', color: '#475569', marginTop: '2px' }}>
-                Automatically creates a live Product Page (<code>/art/[slug]</code>) in the selected Venue with auto-derived Species &amp; SEO and adds it directly to the Featured Works Ticker.
+                Defaults to <strong>In the Spotlight Only</strong> so uploaded photos are <strong>never duplicated into any Venue</strong> (or optionally choose a Venue below).
               </div>
             </div>
 
@@ -2094,18 +2090,20 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
                   fontSize: '0.78rem',
                   fontWeight: 600,
                   color: '#3b0764',
-                  minWidth: '220px',
+                  minWidth: '260px',
                 }}
               >
-                <option value="">-- Select Venue for Uploaded Photo --</option>
-                <optgroup label="Root Venues (Main)">
+                <option value="__SPOTLIGHT_ONLY__">
+                  ★ In the Spotlight Only (Do Not Duplicate Into Any Venue)
+                </option>
+                <optgroup label="Optional: Also File Into Root Venue">
                   {rootCategories.map((cat) => (
                     <option key={cat._id} value={cat._id}>
                       {cat.title}
                     </option>
                   ))}
                 </optgroup>
-                <optgroup label="Sub-Venues (Subcategories)">
+                <optgroup label="Optional: Also File Into Sub-Venue">
                   {subCategories.map((cat) => (
                     <option key={cat._id} value={cat._id}>
                       {cat.parentTitle ? `${cat.parentTitle} ▸ ` : ''}
@@ -2373,7 +2371,7 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
                 🎄 Seasonal Billboard / Horizontal Banner Manager (Placed Below Ticker on Homepage)
               </div>
               <div style={{ fontSize: '0.8rem', color: '#78350f', marginTop: '3px' }}>
-                Display a seasonal panoramic image with an inspirational saying or announcement directly below the Featured Works Ticker.
+                Display a seasonal panoramic image with an inspirational saying or announcement directly below the &ldquo;In the Spotlight&rdquo; Ticker.
                 <strong style={{ marginLeft: '6px', background: '#fef3c7', padding: '2px 7px', borderRadius: '4px', border: '1px solid #f59e0b' }}>
                   📐 Best Upload Dimensions: 2400 × 600 px (4:1 Wide Panoramic Banner — or 1920 × 480 px)
                 </strong>

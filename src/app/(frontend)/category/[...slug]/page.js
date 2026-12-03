@@ -110,6 +110,9 @@ export default async function CategoryPage({ params }) {
   const groqConditions = `_type == "artwork" && !(_id in path("drafts.**")) && (category->slug.current == $currentSlug || subcategory->slug.current == $currentSlug)`
   const artworksQuery = `*[${groqConditions}] | order(_createdAt desc) {
     ...,
+    mediaType,
+    videoUrl,
+    "videoFileUrl": videoFile.asset->url,
     "imageUrl": image.asset->url
   }`
   
@@ -194,10 +197,10 @@ export default async function CategoryPage({ params }) {
                 className="group relative aspect-[4/3] sm:aspect-square overflow-hidden bg-neutral-900 block rounded-sm border border-white/15 hover:border-white/35 transition-colors shadow-lg"
               >
                 <div 
-                  className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105 opacity-90 group-hover:opacity-100"
+                  className="absolute inset-0 bg-cover bg-center transition-all duration-500 group-hover:scale-105 opacity-100 brightness-[0.90] group-hover:brightness-100"
                   style={{ backgroundImage: `url('${sub.imageUrl || ""}')` }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent opacity-90 group-hover:opacity-70 transition-opacity duration-500" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent opacity-80 group-hover:opacity-25 transition-opacity duration-500" />
                 <div className="absolute inset-0 flex items-end justify-center p-4 sm:p-5 md:p-6 pb-4 sm:pb-6 md:pb-8">
                   <h3 className="text-base sm:text-sm md:text-base text-white font-semibold tracking-wider sm:tracking-widest uppercase text-center drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] leading-snug line-clamp-3">
                     {sub.title}

@@ -94,11 +94,42 @@ export async function generateMetadata({ params }) {
   }
 }
 
+function getEmbedVideoUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return ''
+  try {
+    const u = new URL(rawUrl.trim())
+    const host = u.hostname.replace(/^www\./, '').toLowerCase()
+    if (host === 'youtu.be') {
+      const id = u.pathname.replace('/', '').trim()
+      return id ? `https://www.youtube.com/embed/${id}?rel=0` : ''
+    }
+    if (host === 'youtube.com' || host === 'm.youtube.com') {
+      if (u.pathname.startsWith('/embed/')) return rawUrl.trim()
+      if (u.pathname.startsWith('/shorts/')) {
+        const id = u.pathname.split('/')[2]
+        return id ? `https://www.youtube.com/embed/${id}?rel=0` : ''
+      }
+      const id = u.searchParams.get('v')
+      return id ? `https://www.youtube.com/embed/${id}?rel=0` : ''
+    }
+    if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+      if (host === 'player.vimeo.com') return rawUrl.trim()
+      const id = u.pathname.split('/').filter(Boolean)[0]
+      return id && /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : ''
+    }
+  } catch (_) {}
+  return ''
+}
+
 export default async function ArtworkPage({ params }) {
   const { slug } = await params
 
   const artwork = await client.fetch(`*[_type == "artwork" && slug.current == $slug][0]{
     ...,
+    mediaType,
+    videoUrl,
+    spotlightOnly,
+    "videoFileUrl": videoFile.asset->url,
     "categorySlug": category->slug.current,
     "categoryTitle": category->title,
     "categoryAlphabetize": category->alphabetizeBySpecies,
@@ -109,6 +140,13 @@ export default async function ArtworkPage({ params }) {
   if (!artwork) {
     notFound()
   }
+
+  const isVideo =
+    artwork.mediaType === 'video' || Boolean(artwork.videoFileUrl || artwork.videoUrl)
+  const embedVideoUrl = getEmbedVideoUrl(artwork.videoUrl)
+  const posterImageUrl = artwork.image
+    ? urlForImage(artwork.image).width(2000).quality(90).auto('format').url()
+    : ''
 
   const cleanTitle = artwork.displayTitle || artwork.title
 
@@ -277,7 +315,9 @@ export default async function ArtworkPage({ params }) {
             </>
           ) : (
             <>
-              <Link href="/" className="hover:text-white transition-colors shrink-0">Exhibitions</Link>
+              <Link href="/" className="hover:text-white transition-colors shrink-0">
+                {artwork.spotlightOnly ? 'In the Spotlight' : 'Exhibitions'}
+              </Link>
               <span className="mx-1.5 sm:mx-2.5 text-neutral-600 shrink-0">/</span>
             </>
           )}
@@ -304,12 +344,50 @@ export default async function ArtworkPage({ params }) {
         </div>
       </nav>
 
-      {/* 2. Full-Viewport Cinematic Picture-Book Stage */}
+      {/* 2. Full-Viewport Cinematic Picture-Book Stage (or Cinema Video Player) */}
       <div className="relative w-full group/nav">
-        <ImageZoom
-          src={urlForImage(artwork.image).width(2400).quality(95).auto('format').url()}
-          alt={cleanTitle}
-        />
+        {isVideo ? (
+          <div className="w-full max-w-6xl mx-auto bg-black rounded-lg overflow-hidden border border-white/15 shadow-[0_25px_70px_rgba(0,0,0,0.85)]">
+            {artwork.videoFileUrl ? (
+              <video
+                src={artwork.videoFileUrl}
+                poster={posterImageUrl || undefined}
+                controls
+                playsInline
+                preload="metadata"
+                className="w-full max-h-[78vh] bg-black block mx-auto"
+              >
+                Your browser does not support HTML5 video playback.
+              </video>
+            ) : embedVideoUrl ? (
+              <div className="relative w-full aspect-video bg-black">
+                <iframe
+                  src={embedVideoUrl}
+                  title={cleanTitle}
+                  className="absolute inset-0 w-full h-full border-0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              </div>
+            ) : artwork.videoUrl ? (
+              <div className="p-10 text-center">
+                <a
+                  href={artwork.videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-white text-black font-semibold text-xs uppercase tracking-widest rounded"
+                >
+                  ▶ Watch External Video ↗
+                </a>
+              </div>
+            ) : null}
+          </div>
+        ) : artwork.image ? (
+          <ImageZoom
+            src={urlForImage(artwork.image).width(2400).quality(95).auto('format').url()}
+            alt={cleanTitle}
+          />
+        ) : null}
 
         {/* Large Picture-Book Page-Turn Arrows on Left & Right Edges */}
         {prevArt && (
@@ -432,15 +510,25 @@ export default async function ArtworkPage({ params }) {
           )}
 
           <div className="w-full flex justify-center">
-            <Suspense fallback={null}>
-              <ArtworkOptions
-                inquiryLink={inquiryLink}
-                isReserved={isReserved}
-                isAcquired={isAcquired}
-                imageUrl={urlForImage(artwork.image).width(1600).url()}
-                artworkTitle={cleanTitle}
-              />
-            </Suspense>
+            {isVideo ? (
+              <Link
+                href={inquiryLink}
+                scroll={false}
+                className="inline-flex items-center justify-center px-6 py-3 bg-white hover:bg-neutral-200 text-black font-semibold text-xs sm:text-sm uppercase tracking-widest rounded transition-colors"
+              >
+                Inquire or Comment on This Video
+              </Link>
+            ) : (
+              <Suspense fallback={null}>
+                <ArtworkOptions
+                  inquiryLink={inquiryLink}
+                  isReserved={isReserved}
+                  isAcquired={isAcquired}
+                  imageUrl={posterImageUrl}
+                  artworkTitle={cleanTitle}
+                />
+              </Suspense>
+            )}
           </div>
 
           <div className="w-full mt-7 sm:mt-8 pt-5 sm:pt-6 border-t border-neutral-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono uppercase tracking-widest text-neutral-500">

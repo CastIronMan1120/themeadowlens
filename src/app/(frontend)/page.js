@@ -195,10 +195,10 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 2. FEATURED TICKER (Switchable ON / OFF from Admin Dashboard) */}
+      {/* 2. "IN THE SPOTLIGHT" TICKER (Switchable ON / OFF from Admin Dashboard) */}
       {showFeaturedTicker && homepage?.featuredPhotos && homepage.featuredPhotos.length > 0 && (
         <div className="w-full bg-neutral-950 border-t border-b border-neutral-800 pt-5 sm:pt-7 pb-3 sm:pb-4 text-center relative z-30">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-light text-white tracking-[0.25em] sm:tracking-[0.3em] uppercase text-xs sm:text-sm">Featured Works</h2>
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-light text-white tracking-[0.25em] sm:tracking-[0.3em] uppercase text-xs sm:text-sm">In the Spotlight</h2>
           <div className="w-12 h-[1px] bg-emerald-600 mx-auto mt-2 mb-4"></div>
           <FeaturedTicker artworks={homepage.featuredPhotos} speed={homepage?.featuredTickerSpeed || 60} />
         </div>

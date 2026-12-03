@@ -8,7 +8,10 @@ export default function ArtworkCard({ artwork, fallbackDescription }) {
   const [liked, setLiked] = useState(false)
   const [shared, setShared] = useState(false)
 
-  if (!artwork.image || !artwork.slug?.current) return null
+  const isVideo =
+    artwork.mediaType === 'video' || Boolean(artwork.videoFileUrl || artwork.videoUrl)
+
+  if ((!artwork.image && !isVideo) || !artwork.slug?.current) return null
 
   const artworkUrl = `/art/${artwork.slug.current}`
 
@@ -44,19 +47,46 @@ export default function ArtworkCard({ artwork, fallbackDescription }) {
           </div>
         )}
 
+        {isVideo && (
+          <div className="absolute top-3 right-3 z-20 pointer-events-none bg-black/80 border border-white/25 backdrop-blur-md px-2.5 py-1 rounded-full flex items-center gap-1.5 shadow-lg">
+            <span className="text-[10px] text-amber-300">▶</span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-white font-semibold">
+              Video
+            </span>
+          </div>
+        )}
+
         <Link
           href={artworkUrl}
-          className="block w-full h-full select-none"
+          className="block w-full h-full select-none relative"
           onContextMenu={(e) => e.preventDefault()}
         >
-          <img
-            src={urlForImage(artwork.image).width(1600).quality(90).auto('format').url()}
-            alt={cleanTitle}
-            draggable={false}
-            onContextMenu={(e) => e.preventDefault()}
-            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] select-none"
-            loading="lazy"
-          />
+          {artwork.image ? (
+            <img
+              src={urlForImage(artwork.image).width(1600).quality(90).auto('format').url()}
+              alt={cleanTitle}
+              draggable={false}
+              onContextMenu={(e) => e.preventDefault()}
+              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] select-none"
+              loading="lazy"
+            />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-neutral-900 via-neutral-950 to-black flex flex-col items-center justify-center gap-2 text-neutral-300">
+              <div className="w-14 h-14 rounded-full bg-white/10 border border-white/25 flex items-center justify-center text-white text-xl pl-1 group-hover:scale-110 transition-transform">
+                ▶
+              </div>
+              <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-neutral-400">
+                Watch Video
+              </span>
+            </div>
+          )}
+          {isVideo && artwork.image && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/15 group-hover:bg-black/5 transition-colors">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-black/70 border border-white/35 backdrop-blur-sm flex items-center justify-center text-white text-lg sm:text-xl pl-1 shadow-2xl group-hover:scale-110 transition-transform">
+                ▶
+              </div>
+            </div>
+          )}
         </Link>
       </div>
 
@@ -110,14 +140,16 @@ export default function ArtworkCard({ artwork, fallbackDescription }) {
               href={artworkUrl}
               className="flex-1 min-h-[36px] flex items-center justify-center px-3 py-1.5 bg-white/95 hover:bg-white text-black font-semibold text-[10px] sm:text-[11px] uppercase tracking-widest transition-colors text-center rounded-[2px]"
             >
-              View &amp; Inquire
+              {isVideo ? '▶ Watch Video' : 'View & Inquire'}
             </Link>
-            <Link
-              href={`${artworkUrl}?visualize=true`}
-              className="flex-1 min-h-[36px] flex items-center justify-center px-3 py-1.5 border border-white/25 hover:border-white text-neutral-200 hover:text-white font-mono text-[10px] sm:text-[11px] uppercase tracking-wider transition-colors text-center rounded-[2px]"
-            >
-              Room View
-            </Link>
+            {!isVideo && (
+              <Link
+                href={`${artworkUrl}?visualize=true`}
+                className="flex-1 min-h-[36px] flex items-center justify-center px-3 py-1.5 border border-white/25 hover:border-white text-neutral-200 hover:text-white font-mono text-[10px] sm:text-[11px] uppercase tracking-wider transition-colors text-center rounded-[2px]"
+              >
+                Room View
+              </Link>
+            )}
             {artwork.guestSocialUrl && (
               <a
                 href={artwork.guestSocialUrl}
