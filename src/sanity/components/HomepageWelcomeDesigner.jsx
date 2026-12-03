@@ -961,15 +961,15 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
               style={{
                 fontFamily: 'monospace',
                 fontSize: '0.76rem',
-                letterSpacing: '0.18em',
                 color: '#e5e5e5',
-                textTransform: 'uppercase',
-                lineHeight: 1.35,
+                lineHeight: 1.4,
               }}
             >
-              <div>{form.sloganLine1 || 'WOW-FACTOR: PHOTOGRAPHY OF BIRDS, WILDLIFE & NATURE'}</div>
-              <div style={{ paddingLeft: '0.85rem', color: '#d4d4d4' }}>
-                {form.sloganLine2 || '— WITH SPECIAL FOCUS ON THE NEW JERSEY MEADOWLANDS'}
+              <div style={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.18em' }}>
+                {form.sloganLine1 || 'BIRDS. NATURE. WILDLIFE. IN FOCUS'}
+              </div>
+              <div style={{ paddingLeft: '0.85rem', color: '#d4d4d4', fontStyle: 'italic', letterSpacing: '0.08em' }}>
+                {form.sloganLine2 || '— Capturing the wild beauty between skyline and marsh —'}
               </div>
             </div>
           </div>

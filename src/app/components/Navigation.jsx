@@ -127,10 +127,14 @@ export default function Navigation({
                 <Link
                   href="/"
                   tabIndex={-1}
-                  className="block text-neutral-200 font-mono text-[clamp(7.5px,2.2vw,10px)] sm:text-[10.5px] md:text-[11.5px] xl:text-[12.5px] uppercase tracking-[0.04em] xs:tracking-[0.09em] sm:tracking-[0.25em] md:tracking-[0.27em] drop-shadow-md leading-[1.22] sm:leading-[1.15] hover:text-white transition-colors"
+                  className="block text-neutral-200 font-mono text-[clamp(7.5px,2.2vw,10px)] sm:text-[10.5px] md:text-[11.5px] xl:text-[12.5px] drop-shadow-md leading-[1.25] sm:leading-[1.22] hover:text-white transition-colors"
                 >
-                  <span className="block truncate sm:whitespace-normal">{sloganLine1}</span>
-                  <span className="block pl-1 sm:pl-3 truncate sm:whitespace-normal">{sloganLine2}</span>
+                  <span className="block font-bold uppercase tracking-[0.04em] xs:tracking-[0.09em] sm:tracking-[0.25em] md:tracking-[0.27em] truncate sm:whitespace-normal">
+                    {sloganLine1}
+                  </span>
+                  <span className="block italic normal-case tracking-[0.02em] sm:tracking-[0.12em] md:tracking-[0.14em] pl-1 sm:pl-3 truncate sm:whitespace-normal text-neutral-300">
+                    {sloganLine2}
+                  </span>
                 </Link>
 
                 {/* Action Buttons + Tiny Shutter Blade Graphic under the Slogan */}
