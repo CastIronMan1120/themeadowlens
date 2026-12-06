@@ -20,7 +20,7 @@ export default function FeaturedTicker({ artworks, speed = 120, reverse = false 
       >
         {doubled.map((art, idx) => (
           <Link 
-            href={`/art/${art.slug.current}`} 
+            href={`/art/${art.slug.current}?from=spotlight`} 
             key={`${art._id}-${idx}`}
             className="group relative h-36 w-56 sm:h-48 sm:w-72 rounded-sm overflow-hidden flex-shrink-0 block"
           >

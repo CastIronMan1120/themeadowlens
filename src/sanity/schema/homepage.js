@@ -766,6 +766,68 @@ export const homepage = {
       description: 'Color picker and presets for the Welcome headline and body text (Industry Standard Default: #F8FAFC Crisp Gallery Ivory).'
     },
     {
+      name: 'welcomeFontFamily',
+      title: 'Welcome Overlay Font Family',
+      type: 'string',
+      initialValue: 'sans',
+      options: {
+        list: [
+          { title: 'Modern Sans (Clean Gallery — Default)', value: 'sans' },
+          { title: 'Editorial Serif (Georgia / Garamond)', value: 'serif' },
+          { title: 'Classic Monospace', value: 'mono' },
+          { title: 'Signature Display (Modern Love)', value: 'display' }
+        ],
+        layout: 'radio'
+      },
+      description: 'Choose the font style for the Welcome overlay headline and text.'
+    },
+    {
+      name: 'welcomeFontWeight',
+      title: 'Welcome Overlay Font Weight (Boldness)',
+      type: 'string',
+      initialValue: '700',
+      options: {
+        list: [
+          { title: 'Light (300)', value: '300' },
+          { title: 'Normal (400)', value: '400' },
+          { title: 'Semi-Bold (600)', value: '600' },
+          { title: 'Bold (700 — Recommended over Photos)', value: '700' }
+        ],
+        layout: 'radio'
+      },
+      description: 'Controls whether the Welcome section text is Light, Normal, Semi-Bold, or Bold.'
+    },
+    {
+      name: 'welcomeHeadlineSize',
+      title: 'Welcome Headline Size',
+      type: 'string',
+      initialValue: 'md',
+      options: {
+        list: [
+          { title: 'Compact', value: 'sm' },
+          { title: 'Standard (Default)', value: 'md' },
+          { title: 'Large', value: 'lg' },
+          { title: 'Extra Large', value: 'xl' }
+        ],
+        layout: 'radio'
+      }
+    },
+    {
+      name: 'welcomeBodySize',
+      title: 'Welcome Body Text Size',
+      type: 'string',
+      initialValue: 'sm',
+      options: {
+        list: [
+          { title: 'Compact (Fits Longest Bio Cleanly)', value: 'xs' },
+          { title: 'Standard (Default)', value: 'sm' },
+          { title: 'Large', value: 'md' },
+          { title: 'Extra Large', value: 'lg' }
+        ],
+        layout: 'radio'
+      }
+    },
+    {
       name: 'welcomeBackdropBlur',
       title: 'Enable Soft Frosted Glass Blur Behind Welcome Overlay',
       type: 'boolean',

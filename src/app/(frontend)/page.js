@@ -53,6 +53,10 @@ export default async function Home() {
     welcomeBgColor,
     welcomeBgOpacity,
     welcomeTextColor,
+    welcomeFontFamily,
+    welcomeFontWeight,
+    welcomeHeadlineSize,
+    welcomeBodySize,
     welcomeBackdropBlur,
     showBillboard,
     billboardFit,
@@ -88,6 +92,36 @@ export default async function Home() {
       ? Math.max(0, Math.min(100, homepage.welcomeBgOpacity))
       : 75
   const welcomeTextColor = homepage?.welcomeTextColor || '#F8FAFC'
+  const welcomeFontFamilyKey = homepage?.welcomeFontFamily || 'sans'
+  const welcomeFontFamilyCss =
+    welcomeFontFamilyKey === 'serif'
+      ? 'Georgia, Cambria, "Times New Roman", serif'
+      : welcomeFontFamilyKey === 'mono'
+      ? 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
+      : welcomeFontFamilyKey === 'display'
+      ? 'var(--font-logo), Georgia, serif'
+      : 'inherit'
+  const welcomeFontWeightNum = Number(homepage?.welcomeFontWeight || 700) || 700
+  const welcomeHeadlineSizeClass =
+    homepage?.welcomeHeadlineSize === 'sm'
+      ? 'text-sm xs:text-[15px] sm:text-lg lg:text-xl'
+      : homepage?.welcomeHeadlineSize === 'lg'
+      ? 'text-lg xs:text-xl sm:text-2xl lg:text-[26px] xl:text-[28px]'
+      : homepage?.welcomeHeadlineSize === 'xl'
+      ? 'text-xl xs:text-2xl sm:text-3xl lg:text-[30px] xl:text-[34px]'
+      : 'text-base xs:text-[17px] sm:text-xl lg:text-[22px] xl:text-2xl'
+  const welcomeBodySizeClass =
+    homepage?.welcomeBodySize === 'xs'
+      ? 'text-[10.5px] xs:text-[11px] sm:text-[11.5px] xl:text-[12.5px]'
+      : homepage?.welcomeBodySize === 'md'
+      ? 'text-xs xs:text-[13px] sm:text-[13.5px] xl:text-[15px]'
+      : homepage?.welcomeBodySize === 'lg'
+      ? 'text-[13px] xs:text-sm sm:text-[15px] xl:text-base'
+      : 'text-[11.5px] xs:text-xs sm:text-[12.5px] xl:text-[13.5px]'
+  const welcomeTextShadow =
+    welcomeBgOpacity < 35
+      ? '0 2px 8px rgba(0,0,0,0.92), 0 1px 2px rgba(0,0,0,0.95)'
+      : 'none'
   const welcomeBackdropBlur = homepage?.welcomeBackdropBlur !== false && welcomeBgOpacity > 0
   const welcomeOverlayBgRgba = hexToRgba(welcomeBgColor, welcomeBgOpacity)
 
@@ -150,8 +184,9 @@ export default async function Home() {
                   style={{
                     backgroundColor: welcomeOverlayBgRgba,
                     color: welcomeTextColor,
+                    fontFamily: welcomeFontFamilyCss,
                   }}
-                  className={`pointer-events-auto w-[94%] sm:w-[88%] md:w-[88%] lg:w-[86%] xl:w-[84%] sm:max-h-[92%] sm:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-4 py-3.5 sm:p-5 md:px-6 md:py-4 xl:px-7 xl:py-5 rounded-xl sm:rounded-2xl text-center transition-colors duration-300 ${
+                  className={`pointer-events-auto w-[94%] sm:w-[88%] md:w-[88%] lg:w-[86%] xl:w-[84%] sm:max-h-[94%] sm:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-4 py-3.5 sm:p-5 md:px-6 md:py-4 xl:px-7 xl:py-5 rounded-xl sm:rounded-2xl text-center transition-colors duration-300 ${
                     welcomeBackdropBlur ? 'backdrop-blur-md' : ''
                   } ${
                     welcomeBgOpacity > 5
@@ -160,15 +195,23 @@ export default async function Home() {
                   }`}
                 >
                   <h2
-                    style={{ color: welcomeTextColor }}
-                    className="text-base xs:text-[17px] sm:text-xl lg:text-[22px] xl:text-2xl mb-1.5 sm:mb-2 font-light tracking-wide text-center leading-snug"
+                    style={{
+                      color: welcomeTextColor,
+                      fontWeight: welcomeFontWeightNum,
+                      textShadow: welcomeTextShadow,
+                    }}
+                    className={`${welcomeHeadlineSizeClass} mb-1.5 sm:mb-2 tracking-wide text-center leading-snug`}
                   >
                     {welcomeHeadline}
                   </h2>
                   
                   <div
-                    style={{ color: welcomeTextColor }}
-                    className="space-y-1.5 sm:space-y-2 text-[11.5px] xs:text-xs sm:text-[12.5px] xl:text-[13.5px] leading-snug sm:leading-relaxed font-light opacity-95 text-center"
+                    style={{
+                      color: welcomeTextColor,
+                      fontWeight: welcomeFontWeightNum,
+                      textShadow: welcomeTextShadow,
+                    }}
+                    className={`space-y-1.5 sm:space-y-2 ${welcomeBodySizeClass} leading-snug sm:leading-relaxed opacity-98 text-center`}
                   >
                     {homepage?.welcomeText ? (
                       <PortableText value={homepage.welcomeText} />
@@ -210,22 +253,22 @@ export default async function Home() {
           aria-label="Seasonal Billboard Announcement"
           className="w-full bg-neutral-950 pt-4 sm:pt-6 pb-2 sm:pb-3 px-4 sm:px-6 md:px-10 lg:px-14 max-w-[2100px] mx-auto relative z-25"
         >
-          <div className="relative w-full min-h-[210px] sm:min-h-[230px] md:min-h-[260px] lg:aspect-[4/1] lg:max-h-[380px] rounded-xl sm:rounded-2xl overflow-hidden border border-amber-400/25 shadow-[0_20px_50px_rgba(0,0,0,0.85)] bg-neutral-950 flex items-center justify-center">
-            <img
-              src={`${billboardImageUrl}?w=2400&q=92&auto=format`}
-              alt={billboardHeadline || 'The Meadow Lens Seasonal Billboard'}
-              className={`absolute inset-0 w-full h-full ${billboardFit} object-center select-none block`}
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/35 via-transparent to-black/35 pointer-events-none" />
+          {showBillboardText && (billboardKicker || billboardHeadline || billboardSubtext) ? (
+            <div className="relative w-full min-h-[190px] sm:min-h-[230px] md:min-h-[260px] lg:aspect-[4/1] lg:max-h-[380px] rounded-xl sm:rounded-2xl overflow-hidden border border-amber-400/25 shadow-[0_20px_50px_rgba(0,0,0,0.85)] bg-neutral-950 flex items-center justify-center">
+              <img
+                src={`${billboardImageUrl}?w=2400&q=92&auto=format`}
+                alt={billboardHeadline || 'The Meadow Lens Seasonal Billboard'}
+                className={`absolute inset-0 w-full h-full ${billboardFit} object-center select-none block`}
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/35 via-transparent to-black/35 pointer-events-none" />
 
-            {showBillboardText && (billboardKicker || billboardHeadline || billboardSubtext) && (
-              <div className="relative z-10 w-full flex items-center justify-center px-3 py-5 sm:px-6 sm:py-6 md:py-8">
+              <div className="relative z-10 w-full flex items-center justify-center px-3 py-4 sm:px-6 sm:py-6 md:py-8">
                 <div
                   style={{
                     backgroundColor: billboardOverlayBgRgba,
                     color: billboardTextColor,
                   }}
-                  className={`max-w-3xl w-[95%] sm:w-auto px-5 py-4 sm:px-8 sm:py-5 md:px-10 md:py-6 rounded-xl sm:rounded-2xl text-center transition-colors duration-300 ${
+                  className={`max-w-3xl w-full sm:w-auto px-4 py-3.5 sm:px-8 sm:py-5 md:px-10 md:py-6 rounded-xl sm:rounded-2xl text-center break-words whitespace-normal transition-colors duration-300 ${
                     billboardBgOpacity > 0 ? 'backdrop-blur-md' : ''
                   } ${
                     billboardBgOpacity > 5
@@ -234,14 +277,14 @@ export default async function Home() {
                   }`}
                 >
                   {billboardKicker && (
-                    <span className="block font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] sm:tracking-[0.28em] text-[#F7C873] mb-1.5 drop-shadow">
+                    <span className="block font-mono text-[10px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.26em] text-[#F7C873] mb-1.5 drop-shadow break-words">
                       {billboardKicker}
                     </span>
                   )}
                   {billboardHeadline && (
                     <h2
                       style={{ color: billboardTextColor }}
-                      className="text-lg sm:text-2xl md:text-3xl font-light tracking-wide leading-snug drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]"
+                      className="text-base sm:text-2xl md:text-3xl font-light tracking-wide leading-snug drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] break-words"
                     >
                       {billboardHeadline}
                     </h2>
@@ -249,15 +292,24 @@ export default async function Home() {
                   {billboardSubtext && (
                     <p
                       style={{ color: billboardTextColor }}
-                      className="mt-2 sm:mt-2.5 text-xs sm:text-sm md:text-[15px] font-light leading-relaxed opacity-95 max-w-2xl mx-auto"
+                      className="mt-2 sm:mt-2.5 text-xs sm:text-sm md:text-[15px] font-light leading-relaxed opacity-95 max-w-2xl mx-auto break-words"
                     >
                       {billboardSubtext}
                     </p>
                   )}
                 </div>
               </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            /* Pure Graphic Banner Mode (text baked into uploaded panoramic image): never crop left/right edges on mobile */
+            <div className="relative w-full rounded-xl sm:rounded-2xl overflow-hidden border border-amber-400/25 shadow-[0_20px_50px_rgba(0,0,0,0.85)] bg-neutral-950">
+              <img
+                src={`${billboardImageUrl}?w=2400&q=95&auto=format`}
+                alt={billboardHeadline || 'The Meadow Lens Seasonal Billboard'}
+                className="w-full h-auto max-h-[420px] object-contain mx-auto select-none block"
+              />
+            </div>
+          )}
         </section>
       )}
 

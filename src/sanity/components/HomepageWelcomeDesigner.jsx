@@ -102,6 +102,7 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isUploadingTicker, setIsUploadingTicker] = useState(false);
+  const [tickerUploadProgress, setTickerUploadProgress] = useState('');
   const [saveMessage, setSaveMessage] = useState('');
   const [galleryOptions, setGalleryOptions] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -126,6 +127,10 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
     welcomeBgColor: '#0B1528',
     welcomeBgOpacity: 75,
     welcomeTextColor: '#F8FAFC',
+    welcomeFontFamily: 'sans',
+    welcomeFontWeight: '700',
+    welcomeHeadlineSize: 'md',
+    welcomeBodySize: 'sm',
     welcomeBackdropBlur: true,
     sloganLine1: 'WOW-FACTOR: PHOTOGRAPHY OF BIRDS, WILDLIFE & NATURE',
     sloganLine2: '— WITH SPECIAL FOCUS ON THE NEW JERSEY MEADOWLANDS',
@@ -182,6 +187,10 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
         welcomeBgColor,
         welcomeBgOpacity,
         welcomeTextColor,
+        welcomeFontFamily,
+        welcomeFontWeight,
+        welcomeHeadlineSize,
+        welcomeBodySize,
         welcomeBackdropBlur,
         sloganLine1,
         sloganLine2,
@@ -292,6 +301,10 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
               ? Math.max(0, Math.min(100, hpDoc.welcomeBgOpacity))
               : 75,
           welcomeTextColor: hpDoc.welcomeTextColor || pubDoc?.welcomeTextColor || '#F8FAFC',
+          welcomeFontFamily: hpDoc.welcomeFontFamily || pubDoc?.welcomeFontFamily || 'sans',
+          welcomeFontWeight: String(hpDoc.welcomeFontWeight || pubDoc?.welcomeFontWeight || '700'),
+          welcomeHeadlineSize: hpDoc.welcomeHeadlineSize || pubDoc?.welcomeHeadlineSize || 'md',
+          welcomeBodySize: hpDoc.welcomeBodySize || pubDoc?.welcomeBodySize || 'sm',
           welcomeBackdropBlur: hpDoc.welcomeBackdropBlur !== false,
           sloganLine1:
             hpDoc.sloganLine1 ||
@@ -503,103 +516,173 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
     const seoVenueLabel = venueTitle || 'In the Spotlight';
 
     setIsUploadingTicker(true);
+    setTickerUploadProgress('');
     const newlyCreatedItems = [];
+    const skippedDuplicates = [];
+    const failedFiles = [];
+
+    const existingTickerNames = new Set(
+      (form.featuredArtworksList || [])
+        .map((item) => String(item.fileName || item.title || '').trim().toLowerCase())
+        .filter(Boolean)
+    );
 
     try {
-      for (const file of files) {
-        const { cleanCaption, canonicalSpecies, year } = deriveMetadataForTickerUpload(
-          file.name,
-          venueTitle,
-          parentVenueTitle
-        );
-        const asset = await client.assets.upload('image', file, { filename: file.name });
-        const pubId = crypto.randomUUID
-          ? crypto.randomUUID()
-          : `ticker-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
-        const slugCurrent = makeTickerArtworkSlug(cleanCaption);
-        const studyMatch = file.name.match(/(?:[A-Za-z0-9_-]*?)(\d{4,})(?:\b|[-_.]|Edit)/i);
-        const studyCode =
-          studyMatch && studyMatch[1]
-            ? studyMatch[1].slice(-4)
-            : pubId.slice(-4).toUpperCase() || '0001';
-        const yearLabel = year ? `${year} ` : '';
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const normName = String(file.name || '').trim().toLowerCase();
+        if (normName && existingTickerNames.has(normName)) {
+          skippedDuplicates.push(file.name);
+          continue;
+        }
 
-        const newArtworkDoc = {
-          _id: pubId,
-          _type: 'artwork',
-          title: cleanCaption,
-          displayTitle: cleanCaption,
-          caption: cleanCaption,
-          species: canonicalSpecies || cleanCaption,
-          location: 'The Meadowlands, New Jersey',
-          ...(year ? { year } : {}),
-          fileName: file.name,
-          slug: { _type: 'slug', current: slugCurrent },
-          image: { _type: 'image', asset: { _type: 'reference', _ref: asset._id } },
-          ...(isSpotlightOnly
-            ? { spotlightOnly: true }
-            : { category: { _type: 'reference', _ref: chosenCatId }, spotlightOnly: false }),
-          size: 'Standard 4:3',
-          roomSetting: 'living-room',
-          status: 'available',
-          seo: {
-            metaTitle:
-              `${cleanCaption} — ${seoVenueLabel} (${yearLabel}Study #${studyCode}) | The Meadow Lens`.slice(
-                0,
-                60
-              ),
-            metaDescription:
-              `Collector fine art photograph "${cleanCaption}" (${yearLabel}${seoVenueLabel} Exhibition, Study #${studyCode}) captured in the New Jersey Meadowlands by David McClure.`.slice(
-                0,
-                160
-              ),
-            keywords: [
-              cleanCaption,
-              canonicalSpecies && `${canonicalSpecies} Photography`,
-              `${cleanCaption} ${seoVenueLabel}`,
-              `${cleanCaption} Study ${studyCode}`,
-              seoVenueLabel,
-              'The Meadowlands',
-              'Atlantic Flyway',
-              'David McClure',
-              'The Meadow Lens',
-            ].filter(Boolean),
-          },
-        };
+        setTickerUploadProgress(`Uploading ${i + 1} of ${files.length}: ${file.name}...`);
+        try {
+          const { cleanCaption, canonicalSpecies, year } = deriveMetadataForTickerUpload(
+            file.name,
+            venueTitle,
+            parentVenueTitle
+          );
+          const asset = await client.assets.upload('image', file, { filename: file.name });
+          const pubId = crypto.randomUUID
+            ? crypto.randomUUID()
+            : `ticker-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+          const slugCurrent = makeTickerArtworkSlug(cleanCaption);
+          const studyMatch = file.name.match(/(?:[A-Za-z0-9_-]*?)(\d{4,})(?:\b|[-_.]|Edit)/i);
+          const studyCode =
+            studyMatch && studyMatch[1]
+              ? studyMatch[1].slice(-4)
+              : pubId.slice(-4).toUpperCase() || '0001';
+          const yearLabel = year ? `${year} ` : '';
 
-        await client.createOrReplace(newArtworkDoc);
+          const newArtworkDoc = {
+            _id: pubId,
+            _type: 'artwork',
+            title: cleanCaption,
+            displayTitle: cleanCaption,
+            caption: cleanCaption,
+            species: canonicalSpecies || cleanCaption,
+            location: 'The Meadowlands, New Jersey',
+            ...(year ? { year } : {}),
+            fileName: file.name,
+            slug: { _type: 'slug', current: slugCurrent },
+            image: { _type: 'image', asset: { _type: 'reference', _ref: asset._id } },
+            ...(isSpotlightOnly
+              ? { spotlightOnly: true }
+              : { category: { _type: 'reference', _ref: chosenCatId }, spotlightOnly: false }),
+            size: 'Standard 4:3',
+            roomSetting: 'living-room',
+            status: 'available',
+            seo: {
+              metaTitle:
+                `${cleanCaption} — ${seoVenueLabel} (${yearLabel}Study #${studyCode}) | The Meadow Lens`.slice(
+                  0,
+                  60
+                ),
+              metaDescription:
+                `Collector fine art photograph "${cleanCaption}" (${yearLabel}${seoVenueLabel} Exhibition, Study #${studyCode}) captured in the New Jersey Meadowlands by David McClure.`.slice(
+                  0,
+                  160
+                ),
+              keywords: [
+                cleanCaption,
+                canonicalSpecies && `${canonicalSpecies} Photography`,
+                `${cleanCaption} ${seoVenueLabel}`,
+                `${cleanCaption} Study ${studyCode}`,
+                seoVenueLabel,
+                'The Meadowlands',
+                'Atlantic Flyway',
+                'David McClure',
+                'The Meadow Lens',
+              ].filter(Boolean),
+            },
+          };
 
-        const tickerEntry = {
-          _id: pubId,
-          _key: pubId,
-          title: cleanCaption,
-          species: canonicalSpecies || cleanCaption,
-          fileName: file.name,
-          imageUrl: asset.url,
-          venueTitle,
-          parentVenueTitle,
-          slug: slugCurrent,
-          assetId: asset._id,
-          categoryId: chosenCatId,
-        };
-        newlyCreatedItems.push(tickerEntry);
+          await client.createOrReplace(newArtworkDoc);
+          if (normName) existingTickerNames.add(normName);
+
+          const tickerEntry = {
+            _id: pubId,
+            _key: pubId,
+            title: cleanCaption,
+            species: canonicalSpecies || cleanCaption,
+            fileName: file.name,
+            imageUrl: asset.url,
+            venueTitle,
+            parentVenueTitle,
+            slug: slugCurrent,
+            assetId: asset._id,
+            categoryId: chosenCatId,
+          };
+          newlyCreatedItems.push(tickerEntry);
+        } catch (fileErr) {
+          console.error('Failed uploading ticker photo:', file.name, fileErr);
+          failedFiles.push(`${file.name} (${fileErr.message || 'upload error'})`);
+        }
       }
 
       if (newlyCreatedItems.length > 0) {
+        setTickerUploadProgress('Publishing to live Homepage Ticker...');
+        const nextList = [...(form.featuredArtworksList || []), ...newlyCreatedItems];
+
+        // Immediately commit to published homepage document (matching Warehouse 1-step reliability!)
+        const hpDocs = await client.fetch(`*[_id in ["drafts.homepage", "homepage"]]`);
+        const pubHp = hpDocs?.find((d) => d._id === 'homepage');
+        const draftHp = hpDocs?.find((d) => d._id === 'drafts.homepage');
+        const baseHp = {
+          _type: 'homepage',
+          ...(pubHp || {}),
+          ...(draftHp || {}),
+          _id: 'homepage',
+        };
+        delete baseHp._rev;
+        delete baseHp._updatedAt;
+
+        baseHp.featuredArtworks = nextList
+          .filter((item) => item && item._id)
+          .map((item) => {
+            const cleanId = item._id.replace(/^drafts\./, '');
+            return {
+              _key: item._key || cleanId,
+              _type: 'reference',
+              _ref: cleanId,
+            };
+          });
+
+        const tx = client.transaction();
+        tx.createOrReplace(baseHp);
+        tx.delete('drafts.homepage');
+        await tx.commit();
+
         setForm((prev) => ({
           ...prev,
-          featuredArtworksList: [...(prev.featuredArtworksList || []), ...newlyCreatedItems],
+          featuredArtworksList: nextList,
         }));
         setGalleryOptions((prev) => [...newlyCreatedItems, ...prev]);
-        setSaveMessage(
-          `✓ Uploaded ${newlyCreatedItems.length} photo(s) & added to Ticker! Click "Save & Publish Live" to publish ticker changes.`
+
+        const parts = [
+          `✓ Uploaded & Published ${newlyCreatedItems.length} photo(s) LIVE to "In the Spotlight" Ticker!`,
+        ];
+        if (skippedDuplicates.length > 0) {
+          parts.push(`Skipped ${skippedDuplicates.length} duplicate(s) already in Ticker.`);
+        }
+        if (failedFiles.length > 0) {
+          parts.push(`Failed: ${failedFiles.join(', ')}`);
+        }
+        setSaveMessage(parts.join(' '));
+      } else if (skippedDuplicates.length > 0) {
+        window.alert(
+          `Skipped ${skippedDuplicates.length} file(s) because they are already in the "In the Spotlight" Ticker:\n• ${skippedDuplicates.join('\n• ')}`
         );
+      } else if (failedFiles.length > 0) {
+        window.alert(`Failed to upload:\n• ${failedFiles.join('\n• ')}`);
       }
     } catch (err) {
       console.error('Error uploading photo directly to ticker:', err);
       window.alert('Failed to upload photo to ticker: ' + err.message);
     } finally {
       setIsUploadingTicker(false);
+      setTickerUploadProgress('');
       e.target.value = '';
     }
   };
@@ -652,6 +735,10 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
       baseHp.welcomeBgColor = form.welcomeBgColor || '#0B1528';
       baseHp.welcomeBgOpacity = Math.max(0, Math.min(100, Number(form.welcomeBgOpacity ?? 75)));
       baseHp.welcomeTextColor = form.welcomeTextColor || '#F8FAFC';
+      baseHp.welcomeFontFamily = form.welcomeFontFamily || 'sans';
+      baseHp.welcomeFontWeight = String(form.welcomeFontWeight || '700');
+      baseHp.welcomeHeadlineSize = form.welcomeHeadlineSize || 'md';
+      baseHp.welcomeBodySize = form.welcomeBodySize || 'sm';
       baseHp.welcomeBackdropBlur = Boolean(form.welcomeBackdropBlur);
       baseHp.sloganLine1 =
         (form.sloganLine1 || '').trim() ||
@@ -1114,8 +1201,27 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
                   >
                     <div
                       style={{
-                        fontSize: '0.92rem',
-                        fontWeight: 400,
+                        fontSize:
+                          form.welcomeHeadlineSize === 'sm'
+                            ? '0.82rem'
+                            : form.welcomeHeadlineSize === 'lg'
+                            ? '1.08rem'
+                            : form.welcomeHeadlineSize === 'xl'
+                            ? '1.22rem'
+                            : '0.94rem',
+                        fontWeight: Number(form.welcomeFontWeight || 700),
+                        fontFamily:
+                          form.welcomeFontFamily === 'serif'
+                            ? 'Georgia, Cambria, serif'
+                            : form.welcomeFontFamily === 'mono'
+                            ? 'ui-monospace, SFMono-Regular, monospace'
+                            : form.welcomeFontFamily === 'display'
+                            ? 'var(--font-logo), Georgia, serif'
+                            : 'system-ui, -apple-system, sans-serif',
+                        textShadow:
+                          Number(form.welcomeBgOpacity ?? 75) < 35
+                            ? '0 2px 6px rgba(0,0,0,0.85)'
+                            : 'none',
                         marginBottom: '0.3rem',
                         color: form.welcomeTextColor || '#F8FAFC',
                         textAlign: 'center',
@@ -1125,10 +1231,30 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
                     </div>
                     <div
                       style={{
-                        fontSize: '0.64rem',
+                        fontSize:
+                          form.welcomeBodySize === 'xs'
+                            ? '0.58rem'
+                            : form.welcomeBodySize === 'md'
+                            ? '0.72rem'
+                            : form.welcomeBodySize === 'lg'
+                            ? '0.8rem'
+                            : '0.64rem',
+                        fontWeight: Number(form.welcomeFontWeight || 700),
+                        fontFamily:
+                          form.welcomeFontFamily === 'serif'
+                            ? 'Georgia, Cambria, serif'
+                            : form.welcomeFontFamily === 'mono'
+                            ? 'ui-monospace, SFMono-Regular, monospace'
+                            : form.welcomeFontFamily === 'display'
+                            ? 'var(--font-logo), Georgia, serif'
+                            : 'system-ui, -apple-system, sans-serif',
+                        textShadow:
+                          Number(form.welcomeBgOpacity ?? 75) < 35
+                            ? '0 1px 4px rgba(0,0,0,0.9)'
+                            : 'none',
                         lineHeight: 1.4,
                         color: form.welcomeTextColor || '#F8FAFC',
-                        opacity: 0.95,
+                        opacity: 0.98,
                         whiteSpace: 'pre-line',
                         textAlign: 'center',
                       }}
@@ -1668,6 +1794,117 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
                     Frosted Glass Blur (Standard)
                   </label>
                 </div>
+
+                {/* Typography Controls: Font Family, Boldness, Headline Size & Body Size */}
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+                    gap: '0.5rem',
+                    paddingTop: '0.5rem',
+                    borderTop: '1px solid #e2e8f0',
+                  }}
+                >
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#0f172a', marginBottom: '2px' }}>
+                      🔤 Font Family
+                    </label>
+                    <select
+                      value={form.welcomeFontFamily || 'sans'}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, welcomeFontFamily: e.target.value }))
+                      }
+                      style={{
+                        width: '100%',
+                        padding: '0.35rem 0.45rem',
+                        borderRadius: '5px',
+                        border: '1px solid #cbd5e1',
+                        fontSize: '0.74rem',
+                        fontWeight: 600,
+                      }}
+                    >
+                      <option value="sans">Modern Sans (Clean)</option>
+                      <option value="serif">Editorial Serif (Georgia)</option>
+                      <option value="mono">Classic Monospace</option>
+                      <option value="display">Signature Display</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#0f172a', marginBottom: '2px' }}>
+                      𝐁 Font Weight
+                    </label>
+                    <select
+                      value={String(form.welcomeFontWeight || '700')}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, welcomeFontWeight: e.target.value }))
+                      }
+                      style={{
+                        width: '100%',
+                        padding: '0.35rem 0.45rem',
+                        borderRadius: '5px',
+                        border: '1px solid #cbd5e1',
+                        fontSize: '0.74rem',
+                        fontWeight: 700,
+                      }}
+                    >
+                      <option value="300">Light (300)</option>
+                      <option value="400">Normal (400)</option>
+                      <option value="600">Semi-Bold (600)</option>
+                      <option value="700">Bold (700)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#0f172a', marginBottom: '2px' }}>
+                      📏 Headline Size
+                    </label>
+                    <select
+                      value={form.welcomeHeadlineSize || 'md'}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, welcomeHeadlineSize: e.target.value }))
+                      }
+                      style={{
+                        width: '100%',
+                        padding: '0.35rem 0.45rem',
+                        borderRadius: '5px',
+                        border: '1px solid #cbd5e1',
+                        fontSize: '0.74rem',
+                        fontWeight: 600,
+                      }}
+                    >
+                      <option value="sm">Compact</option>
+                      <option value="md">Standard</option>
+                      <option value="lg">Large</option>
+                      <option value="xl">Extra Large</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#0f172a', marginBottom: '2px' }}>
+                      📐 Body Size
+                    </label>
+                    <select
+                      value={form.welcomeBodySize || 'sm'}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, welcomeBodySize: e.target.value }))
+                      }
+                      style={{
+                        width: '100%',
+                        padding: '0.35rem 0.45rem',
+                        borderRadius: '5px',
+                        border: '1px solid #cbd5e1',
+                        fontSize: '0.74rem',
+                        fontWeight: 600,
+                      }}
+                    >
+                      <option value="xs">Compact</option>
+                      <option value="sm">Standard</option>
+                      <option value="md">Large</option>
+                      <option value="lg">Extra Large</option>
+                    </select>
+                  </div>
+                </div>
               </div>
 
               {/* Right Sub-Column: Editable Welcome Headline & Welcome Content Text */}
@@ -2136,7 +2373,7 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
                 }}
               >
                 {isUploadingTicker
-                  ? 'Uploading & Adding to Ticker...'
+                  ? tickerUploadProgress || 'Uploading & Publishing Live...'
                   : '📤 Upload New Photo(s) to Ticker'}
               </label>
             </div>
