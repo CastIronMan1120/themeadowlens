@@ -958,6 +958,36 @@ export const homepage = {
       }
     },
     {
+      name: 'billboardFontFamily',
+      title: 'Billboard Font Family',
+      type: 'string',
+      initialValue: 'sans',
+      options: {
+        list: [
+          { title: 'Modern Sans (Clean)', value: 'sans' },
+          { title: 'Editorial Serif (Georgia)', value: 'serif' },
+          { title: 'Classic Monospace', value: 'mono' },
+          { title: 'Signature Display', value: 'display' }
+        ],
+        layout: 'radio'
+      }
+    },
+    {
+      name: 'billboardFontWeight',
+      title: 'Billboard Font Weight (Boldness)',
+      type: 'string',
+      initialValue: '600',
+      options: {
+        list: [
+          { title: 'Light (300)', value: '300' },
+          { title: 'Normal (400)', value: '400' },
+          { title: 'Semi-Bold (600 — Default)', value: '600' },
+          { title: 'Bold (700)', value: '700' }
+        ],
+        layout: 'radio'
+      }
+    },
+    {
       name: 'quote',
       title: 'Bottom Quote',
       type: 'string',

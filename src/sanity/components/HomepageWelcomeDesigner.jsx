@@ -150,6 +150,8 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
     billboardBgColor: '#091526',
     billboardBgOpacity: 68,
     billboardTextColor: '#FFFDF9',
+    billboardFontFamily: 'sans',
+    billboardFontWeight: '600',
   });
 
   const convertHexToRgba = (hex, opacityPercent = 75) => {
@@ -205,6 +207,8 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
         billboardBgColor,
         billboardBgOpacity,
         billboardTextColor,
+        billboardFontFamily,
+        billboardFontWeight,
         "billboardImageAssetId": billboardImage.asset._ref,
         "billboardImageUrl": billboardImage.asset->url,
         "heroImageAssetId": heroImage.asset._ref,
@@ -353,6 +357,8 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
               ? Math.max(0, Math.min(100, hpDoc.billboardBgOpacity))
               : 68,
           billboardTextColor: hpDoc.billboardTextColor || pubDoc?.billboardTextColor || '#FFFDF9',
+          billboardFontFamily: hpDoc.billboardFontFamily || pubDoc?.billboardFontFamily || 'sans',
+          billboardFontWeight: String(hpDoc.billboardFontWeight || pubDoc?.billboardFontWeight || '600'),
         });
       }
 
@@ -772,6 +778,8 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
         Math.min(100, Number(form.billboardBgOpacity ?? 68))
       );
       baseHp.billboardTextColor = form.billboardTextColor || '#FFFDF9';
+      baseHp.billboardFontFamily = form.billboardFontFamily || 'sans';
+      baseHp.billboardFontWeight = String(form.billboardFontWeight || '600');
 
       // Persist Featured Ticker Artworks array
       baseHp.featuredArtworks = (form.featuredArtworksList || [])
@@ -2909,6 +2917,66 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
                   >
                     68% (Default)
                   </button>
+                </div>
+
+                {/* Billboard Typography: Text Color, Font Family & Boldness */}
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))',
+                    gap: '0.5rem',
+                    marginTop: '0.65rem',
+                    paddingTop: '0.6rem',
+                    borderTop: '1px solid #f1f5f9',
+                  }}
+                >
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: '#0f172a', marginBottom: '2px' }}>
+                      ✍️ Text Color
+                    </label>
+                    <input
+                      type="color"
+                      value={
+                        /^#[0-9A-Fa-f]{6}$/.test(form.billboardTextColor || '')
+                          ? form.billboardTextColor
+                          : '#FFFDF9'
+                      }
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, billboardTextColor: e.target.value.toUpperCase() }))
+                      }
+                      style={{ width: '100%', height: '30px', border: '1px solid #94a3b8', borderRadius: '5px', cursor: 'pointer' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: '#0f172a', marginBottom: '2px' }}>
+                      🔤 Font
+                    </label>
+                    <select
+                      value={form.billboardFontFamily || 'sans'}
+                      onChange={(e) => setForm((prev) => ({ ...prev, billboardFontFamily: e.target.value }))}
+                      style={{ width: '100%', padding: '0.32rem', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '0.73rem', fontWeight: 600 }}
+                    >
+                      <option value="sans">Modern Sans</option>
+                      <option value="serif">Editorial Serif</option>
+                      <option value="mono">Monospace</option>
+                      <option value="display">Signature</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: '#0f172a', marginBottom: '2px' }}>
+                      𝐁 Boldness
+                    </label>
+                    <select
+                      value={String(form.billboardFontWeight || '600')}
+                      onChange={(e) => setForm((prev) => ({ ...prev, billboardFontWeight: e.target.value }))}
+                      style={{ width: '100%', padding: '0.32rem', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '0.73rem', fontWeight: 700 }}
+                    >
+                      <option value="300">Light</option>
+                      <option value="400">Normal</option>
+                      <option value="600">Semi-Bold</option>
+                      <option value="700">Bold</option>
+                    </select>
+                  </div>
                 </div>
               </div>
             </div>

@@ -67,6 +67,8 @@ export default async function Home() {
     billboardBgColor,
     billboardBgOpacity,
     billboardTextColor,
+    billboardFontFamily,
+    billboardFontWeight,
     "billboardImageUrl": billboardImage.asset->url,
     "featuredPhotos": featuredArtworks[]->{_id, title, displayTitle, slug, "url": image.asset->url, "imageUrl": image.asset->url},
     "heroImageUrl": heroImage.asset->url,
@@ -146,6 +148,16 @@ export default async function Home() {
       ? Math.max(0, Math.min(100, homepage.billboardBgOpacity))
       : 68
   const billboardTextColor = homepage?.billboardTextColor || '#FFFDF9'
+  const billboardFontFamilyKey = homepage?.billboardFontFamily || 'sans'
+  const billboardFontFamilyCss =
+    billboardFontFamilyKey === 'serif'
+      ? 'Georgia, Cambria, "Times New Roman", serif'
+      : billboardFontFamilyKey === 'mono'
+      ? 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
+      : billboardFontFamilyKey === 'display'
+      ? 'var(--font-logo), Georgia, serif'
+      : 'inherit'
+  const billboardFontWeightNum = Number(homepage?.billboardFontWeight || 600) || 600
   const billboardOverlayBgRgba = hexToRgba(billboardBgColor, billboardBgOpacity)
 
   return (
@@ -267,8 +279,9 @@ export default async function Home() {
                   style={{
                     backgroundColor: billboardOverlayBgRgba,
                     color: billboardTextColor,
+                    fontFamily: billboardFontFamilyCss,
                   }}
-                  className={`max-w-3xl w-full sm:w-auto px-4 py-3.5 sm:px-8 sm:py-5 md:px-10 md:py-6 rounded-xl sm:rounded-2xl text-center break-words whitespace-normal transition-colors duration-300 ${
+                  className={`max-w-3xl w-full sm:w-auto px-4 py-4 sm:px-8 sm:py-5 md:px-10 md:py-6 rounded-xl sm:rounded-2xl text-center break-words whitespace-normal transition-colors duration-300 ${
                     billboardBgOpacity > 0 ? 'backdrop-blur-md' : ''
                   } ${
                     billboardBgOpacity > 5
@@ -283,16 +296,22 @@ export default async function Home() {
                   )}
                   {billboardHeadline && (
                     <h2
-                      style={{ color: billboardTextColor }}
-                      className="text-base sm:text-2xl md:text-3xl font-light tracking-wide leading-snug drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] break-words"
+                      style={{
+                        color: billboardTextColor,
+                        fontWeight: billboardFontWeightNum,
+                      }}
+                      className="text-lg sm:text-2xl md:text-3xl tracking-wide leading-snug drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] break-words"
                     >
                       {billboardHeadline}
                     </h2>
                   )}
                   {billboardSubtext && (
                     <p
-                      style={{ color: billboardTextColor }}
-                      className="mt-2 sm:mt-2.5 text-xs sm:text-sm md:text-[15px] font-light leading-relaxed opacity-95 max-w-2xl mx-auto break-words"
+                      style={{
+                        color: billboardTextColor,
+                        fontWeight: Math.max(400, billboardFontWeightNum - 100),
+                      }}
+                      className="mt-2 sm:mt-2.5 text-[13px] sm:text-sm md:text-[15px] leading-relaxed opacity-95 max-w-2xl mx-auto break-words"
                     >
                       {billboardSubtext}
                     </p>
