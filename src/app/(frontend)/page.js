@@ -70,6 +70,7 @@ export default async function Home() {
     billboardFontFamily,
     billboardFontWeight,
     "billboardImageUrl": billboardImage.asset->url,
+    "billboardMobileImageUrl": billboardMobileImage.asset->url,
     "featuredPhotos": featuredArtworks[]->{_id, title, displayTitle, slug, "url": image.asset->url, "imageUrl": image.asset->url},
     "heroImageUrl": heroImage.asset->url,
     "rightPanelImageUrl": rightPanelImage.asset->url
@@ -130,6 +131,7 @@ export default async function Home() {
   const showFeaturedTicker = homepage?.showFeaturedTicker !== false
   const showBillboard = homepage?.showBillboard !== false
   const billboardImageUrl = homepage?.billboardImageUrl || defaultChristmasBillboardImage
+  const billboardMobileImageUrl = homepage?.billboardMobileImageUrl || ''
   const billboardFit = homepage?.billboardFit === 'contain' ? 'object-contain' : 'object-cover'
   const showBillboardText = homepage?.showBillboardText !== false
   const billboardKicker =
@@ -179,7 +181,7 @@ export default async function Home() {
             </div>
           </div>
 
-          {/* Right Column: Static Photograph with Optional Customizable Welcome Content Overlay (Matched 50/50 Twin 16:9 Rectangle) */}
+          {/* Right Column: Static Photograph with Full-Bleed Transparency Veil & Transparent Welcome Text Overlay */}
           <div className="w-full lg:aspect-[16/9] relative overflow-hidden rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.85)] bg-neutral-950 border border-white/15 min-h-[270px] xs:min-h-[260px] sm:min-h-0 sm:aspect-[16/9]">
             <div className="absolute inset-0 bg-neutral-950">
               <img
@@ -188,23 +190,27 @@ export default async function Home() {
                 className={`w-full h-full ${rightPanelFit} object-center select-none block`}
               />
             </div>
+
+            {/* Full-Bleed Photo Transparency / Tint Veil (covers 100% of the Right Panel photograph edge-to-edge) */}
+            {showWelcomeOverlay && welcomeBgOpacity > 0 && (
+              <div
+                aria-hidden="true"
+                style={{ backgroundColor: welcomeOverlayBgRgba }}
+                className={`absolute inset-0 z-10 pointer-events-none transition-colors duration-300 ${
+                  welcomeBackdropBlur ? 'backdrop-blur-sm' : ''
+                }`}
+              />
+            )}
             
-            {/* Welcome Card: Centered both horizontally & vertically inside the Right Panel image across mobile, tablet & desktop */}
+            {/* Transparent Welcome Text Layer: Centered cleanly over the full-bleed tinted photograph with zero inner box seam */}
             {showWelcomeOverlay && (
-              <div className="relative sm:absolute sm:inset-0 flex items-center justify-center p-3 sm:p-4 md:p-3.5 lg:p-4 xl:p-5 z-20 min-h-[270px] xs:min-h-[260px] sm:min-h-0 pointer-events-none">
+              <div className="relative sm:absolute sm:inset-0 flex items-center justify-center p-4 sm:p-5 md:p-6 lg:p-6 xl:p-7 z-20 min-h-[270px] xs:min-h-[260px] sm:min-h-0 pointer-events-none">
                 <div
                   style={{
-                    backgroundColor: welcomeOverlayBgRgba,
                     color: welcomeTextColor,
                     fontFamily: welcomeFontFamilyCss,
                   }}
-                  className={`pointer-events-auto w-[94%] sm:w-[88%] md:w-[88%] lg:w-[86%] xl:w-[84%] sm:max-h-[94%] sm:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-4 py-3.5 sm:p-5 md:px-6 md:py-4 xl:px-7 xl:py-5 rounded-xl sm:rounded-2xl text-center transition-colors duration-300 ${
-                    welcomeBackdropBlur ? 'backdrop-blur-md' : ''
-                  } ${
-                    welcomeBgOpacity > 5
-                      ? 'border border-white/15 shadow-[0_18px_45px_rgba(0,0,0,0.65)]'
-                      : ''
-                  }`}
+                  className="pointer-events-auto w-full sm:max-h-full sm:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-1 sm:px-3 py-1 text-center"
                 >
                   <h2
                     style={{
@@ -320,13 +326,28 @@ export default async function Home() {
               </div>
             </div>
           ) : (
-            /* Pure Graphic Banner Mode (text baked into uploaded panoramic image): never crop left/right edges on mobile */
+            /* Pure Graphic Banner Mode (text baked into uploaded image): uses dedicated Mobile Hero Image on smartphones when available */
             <div className="relative w-full rounded-xl sm:rounded-2xl overflow-hidden border border-amber-400/25 shadow-[0_20px_50px_rgba(0,0,0,0.85)] bg-neutral-950">
-              <img
-                src={`${billboardImageUrl}?w=2400&q=95&auto=format`}
-                alt={billboardHeadline || 'The Meadow Lens Seasonal Billboard'}
-                className="w-full h-auto max-h-[420px] object-contain mx-auto select-none block"
-              />
+              {billboardMobileImageUrl ? (
+                <>
+                  <img
+                    src={`${billboardMobileImageUrl}?w=1200&q=95&auto=format`}
+                    alt={billboardHeadline || 'The Meadow Lens Seasonal Mobile Hero Banner'}
+                    className="block sm:hidden w-full h-auto object-contain mx-auto select-none"
+                  />
+                  <img
+                    src={`${billboardImageUrl}?w=2400&q=95&auto=format`}
+                    alt={billboardHeadline || 'The Meadow Lens Seasonal Billboard'}
+                    className="hidden sm:block w-full h-auto max-h-[420px] object-contain mx-auto select-none"
+                  />
+                </>
+              ) : (
+                <img
+                  src={`${billboardImageUrl}?w=2400&q=95&auto=format`}
+                  alt={billboardHeadline || 'The Meadow Lens Seasonal Billboard'}
+                  className="w-full h-auto max-h-[420px] object-contain mx-auto select-none block"
+                />
+              )}
             </div>
           )}
         </section>

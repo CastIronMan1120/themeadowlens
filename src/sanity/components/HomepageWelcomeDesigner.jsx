@@ -141,6 +141,8 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
     billboardImageAssetId: 'image-2b3e3655d851abcea1a7518aa50d0abe75d1c5ae-1376x768-jpg',
     billboardImageUrl:
       'https://cdn.sanity.io/images/h7ncr8cq/production/2b3e3655d851abcea1a7518aa50d0abe75d1c5ae-1376x768.jpg',
+    billboardMobileImageAssetId: '',
+    billboardMobileImageUrl: '',
     billboardFit: 'cover',
     showBillboardText: true,
     billboardKicker: "✦ Season's Greetings from Exit 16W ✦",
@@ -211,6 +213,8 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
         billboardFontWeight,
         "billboardImageAssetId": billboardImage.asset._ref,
         "billboardImageUrl": billboardImage.asset->url,
+        "billboardMobileImageAssetId": billboardMobileImage.asset._ref,
+        "billboardMobileImageUrl": billboardMobileImage.asset->url,
         "heroImageAssetId": heroImage.asset._ref,
         "heroImageUrl": heroImage.asset->url,
         "rightPanelImageAssetId": coalesce(rightPanelImage.asset._ref, featuredArtworks[0]->image.asset._ref),
@@ -333,6 +337,10 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
             hpDoc.billboardImageUrl ||
             pubDoc?.billboardImageUrl ||
             'https://cdn.sanity.io/images/h7ncr8cq/production/2b3e3655d851abcea1a7518aa50d0abe75d1c5ae-1376x768.jpg',
+          billboardMobileImageAssetId:
+            hpDoc.billboardMobileImageAssetId || pubDoc?.billboardMobileImageAssetId || '',
+          billboardMobileImageUrl:
+            hpDoc.billboardMobileImageUrl || pubDoc?.billboardMobileImageUrl || '',
           billboardFit: hpDoc.billboardFit || pubDoc?.billboardFit || 'cover',
           showBillboardText: hpDoc.showBillboardText !== false,
           billboardKicker:
@@ -453,6 +461,25 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
     } catch (err) {
       console.error('Error uploading billboard image:', err);
       window.alert('Failed to upload billboard banner image: ' + err.message);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleUploadBillboardMobileImage = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploading(true);
+    try {
+      const asset = await client.assets.upload('image', file, { filename: file.name });
+      setForm((prev) => ({
+        ...prev,
+        billboardMobileImageAssetId: asset._id,
+        billboardMobileImageUrl: asset.url,
+      }));
+    } catch (err) {
+      console.error('Error uploading mobile billboard image:', err);
+      window.alert('Failed to upload mobile hero banner image: ' + err.message);
     } finally {
       setIsUploading(false);
     }
@@ -765,6 +792,14 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
           _type: 'image',
           asset: { _type: 'reference', _ref: form.billboardImageAssetId },
         };
+      }
+      if (form.billboardMobileImageAssetId) {
+        baseHp.billboardMobileImage = {
+          _type: 'image',
+          asset: { _type: 'reference', _ref: form.billboardMobileImageAssetId },
+        };
+      } else {
+        delete baseHp.billboardMobileImage;
       }
       baseHp.billboardFit = form.billboardFit === 'contain' ? 'contain' : 'cover';
       baseHp.showBillboardText = form.showBillboardText !== false;
@@ -1168,6 +1203,18 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
                   display: 'block',
                 }}
               />
+              {form.showWelcomeOverlay && Number(form.welcomeBgOpacity ?? 0) > 0 && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    backgroundColor: convertHexToRgba(form.welcomeBgColor, form.welcomeBgOpacity),
+                    backdropFilter: form.welcomeBackdropBlur ? 'blur(6px)' : 'none',
+                    WebkitBackdropFilter: form.welcomeBackdropBlur ? 'blur(6px)' : 'none',
+                    pointerEvents: 'none',
+                  }}
+                />
+              )}
               {form.showWelcomeOverlay && (
                 <div
                   style={{
@@ -1176,35 +1223,17 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    padding: '0.75rem',
+                    padding: '0.85rem 1.1rem',
                   }}
                 >
                   <div
                     style={{
-                      width: '78%',
-                      maxHeight: '92%',
+                      width: '100%',
+                      maxHeight: '100%',
                       overflowY: 'auto',
-                      padding: '0.7rem 0.9rem',
+                      padding: '0.2rem 0.4rem',
                       textAlign: 'center',
-                      backgroundColor: convertHexToRgba(form.welcomeBgColor, form.welcomeBgOpacity),
                       color: form.welcomeTextColor || '#F8FAFC',
-                      backdropFilter:
-                        form.welcomeBackdropBlur && Number(form.welcomeBgOpacity) > 0
-                          ? 'blur(10px)'
-                          : 'none',
-                      WebkitBackdropFilter:
-                        form.welcomeBackdropBlur && Number(form.welcomeBgOpacity) > 0
-                          ? 'blur(10px)'
-                          : 'none',
-                      borderRadius: '12px',
-                      border:
-                        Number(form.welcomeBgOpacity) > 5
-                          ? '1px solid rgba(255,255,255,0.18)'
-                          : 'none',
-                      boxShadow:
-                        Number(form.welcomeBgOpacity) > 5
-                          ? '0 10px 30px rgba(0,0,0,0.55)'
-                          : 'none',
                     }}
                   >
                     <div
@@ -2855,6 +2884,82 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
                   <option value="cover">Fill Panoramic Frame (Cover — Recommended)</option>
                   <option value="contain">Show Entire Uncropped Image (Contain)</option>
                 </select>
+              </div>
+
+              {/* Dedicated Optional Mobile Hero Banner Uploader (3:2 / 4:3 for Smartphones) */}
+              <div
+                style={{
+                  background: '#fffbeb',
+                  border: '1px dashed #f59e0b',
+                  borderRadius: '8px',
+                  padding: '0.65rem 0.75rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.45rem',
+                }}
+              >
+                <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#92400e' }}>
+                  📱 Mobile Hero Banner Image (Optional — Best for Smartphones: 1080 × 720 px [3:2])
+                </div>
+                <div style={{ fontSize: '0.72rem', color: '#78350f', lineHeight: 1.35 }}>
+                  If your seasonal banner has text designed inside the image, upload a taller 3:2 mobile Hero version here so smartphones display large, crystal-clear text!
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    id="billboard-mobile-banner-upload"
+                    onChange={handleUploadBillboardMobileImage}
+                    disabled={isUploading}
+                    style={{ display: 'none' }}
+                  />
+                  <label
+                    htmlFor="billboard-mobile-banner-upload"
+                    style={{
+                      padding: '0.42rem 0.85rem',
+                      borderRadius: '6px',
+                      background: isUploading ? '#94a3b8' : '#0284c7',
+                      color: '#ffffff',
+                      fontWeight: 700,
+                      fontSize: '0.75rem',
+                      cursor: isUploading ? 'not-allowed' : 'pointer',
+                      display: 'inline-block',
+                    }}
+                  >
+                    {isUploading ? 'Uploading...' : '📱 Upload Mobile Hero Image (3:2)'}
+                  </label>
+                  {form.billboardMobileImageUrl && (
+                    <>
+                      <img
+                        src={`${form.billboardMobileImageUrl}?w=240&q=80`}
+                        alt="Mobile Hero Preview"
+                        style={{ height: '42px', borderRadius: '4px', border: '1px solid #cbd5e1' }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setForm((prev) => ({
+                            ...prev,
+                            billboardMobileImageAssetId: '',
+                            billboardMobileImageUrl: '',
+                          }))
+                        }
+                        style={{
+                          padding: '0.32rem 0.6rem',
+                          borderRadius: '5px',
+                          border: '1px solid #dc2626',
+                          background: '#fef2f2',
+                          color: '#b91c1c',
+                          fontSize: '0.72rem',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        ✕ Clear Mobile Image
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
 
               {/* Background Color & Opacity Slider for Billboard Text Box */}

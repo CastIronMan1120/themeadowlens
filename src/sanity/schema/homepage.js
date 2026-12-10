@@ -882,10 +882,17 @@ export const homepage = {
     },
     {
       name: 'billboardImage',
-      title: 'Seasonal Billboard / Horizontal Banner Image (Recommended: 2400 × 600 px [4:1 Panoramic])',
+      title: 'Seasonal Billboard / Horizontal Banner Image — Desktop (Recommended: 2400 × 600 px [4:1 Panoramic])',
       type: 'image',
       options: { hotspot: true },
-      description: 'Upload or select your seasonal banner image. Best dimensions: 2400 × 600 px (4:1 wide panoramic aspect ratio, or 1920 × 480 px).'
+      description: 'Upload or select your desktop seasonal banner image. Best dimensions: 2400 × 600 px (4:1 wide panoramic aspect ratio, or 1920 × 480 px).'
+    },
+    {
+      name: 'billboardMobileImage',
+      title: 'Mobile Hero Banner Image — Smartphones (Optional — Recommended: 1080 × 720 px [3:2] or 1080 × 810 px [4:3])',
+      type: 'image',
+      options: { hotspot: true },
+      description: 'Optional taller Hero version of your seasonal banner designed specifically for smartphones so baked-in text stays large and crystal-clear on mobile screens.'
     },
     {
       name: 'billboardFit',
