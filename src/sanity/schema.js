@@ -385,10 +385,25 @@ const artist = {
       validation: Rule => Rule.required()
     },
     {
-      name: 'portrait',
-      title: 'Portrait Photograph',
+      name: 'fieldPortraitPrimary',
+      title: 'Primary Artist Portrait (3:2 Landscape — Top Section)',
       type: 'image',
-      options: { hotspot: true }
+      options: { hotspot: true },
+      description: 'Main portrait of David McClure displayed in the top section of The Artist page.'
+    },
+    {
+      name: 'fieldPortraitSecondary',
+      title: 'Secondary Field Action Portrait (3:2 Landscape — Lower Section)',
+      type: 'image',
+      options: { hotspot: true },
+      description: 'Second fieldwork action photograph displayed alongside the Atlantic Flyway narrative.'
+    },
+    {
+      name: 'portrait',
+      title: 'Signature Emblem / Lens Graphic (Transparent PNG)',
+      type: 'image',
+      options: { hotspot: true },
+      description: 'Transparent circular Meadow Lens emblem displayed in the signature footer band.'
     },
     {
       name: 'bio',
