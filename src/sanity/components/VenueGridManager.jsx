@@ -1692,8 +1692,8 @@ export function VenueGridManager({
 
   // --- 10. DEDICATED INVITED GUEST PHOTO PUBLISHER ---
   const copyGuestFacebookMessage = (artTitle, guestName, slugStr) => {
-    const productUrl = `https://themeadowlens-app-green.vercel.app/art/${slugStr}`;
-    const showcaseUrl = `https://themeadowlens-app-green.vercel.app/category/guest-photos`;
+    const productUrl = `https://themeadowlens.com/art/${slugStr}`;
+    const showcaseUrl = `https://themeadowlens.com/category/guest-photos`;
     const msg = `Hi ${guestName || 'there'}! Your photograph "${artTitle}" is now officially live in our Invited Guest Photos Showcase on The Meadow Lens!\n\nView & share your dedicated fine art page here:\n${productUrl}\n\nExplore the full Invited Guest Showcase here:\n${showcaseUrl}`;
     navigator.clipboard?.writeText(msg);
     window.alert(
@@ -1812,9 +1812,9 @@ export function VenueGridManager({
   const activeVenueLiveUrl = useMemo(() => {
     if (!activeVenueObj || !activeVenueObj.slug) return '';
     if (activeVenueObj.parentSlug) {
-      return `https://themeadowlens-app-green.vercel.app/category/${activeVenueObj.parentSlug}/${activeVenueObj.slug}`;
+      return `https://themeadowlens.com/category/${activeVenueObj.parentSlug}/${activeVenueObj.slug}`;
     }
-    return `https://themeadowlens-app-green.vercel.app/category/${activeVenueObj.slug}`;
+    return `https://themeadowlens.com/category/${activeVenueObj.slug}`;
   }, [activeVenueObj]);
 
   // Grid dimensions based on user's selected thumbnail size
@@ -3092,7 +3092,7 @@ export function VenueGridManager({
                   )}
                   {art.slug?.current && !art._id.startsWith('drafts.') && (
                     <a
-                      href={`https://themeadowlens-app-green.vercel.app/art/${art.slug.current}`}
+                      href={`https://themeadowlens.com/art/${art.slug.current}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{
@@ -3139,7 +3139,7 @@ export function VenueGridManager({
                     <button
                       type="button"
                       onClick={() => {
-                        const url = `https://themeadowlens-app-green.vercel.app/art/${art.slug.current}`;
+                        const url = `https://themeadowlens.com/art/${art.slug.current}`;
                         navigator.clipboard?.writeText(url);
                         window.alert(`Copied share link to clipboard:\n${url}`);
                       }}
@@ -3243,7 +3243,7 @@ export function VenueGridManager({
                 </h2>
                 {editingArtwork.slug?.current && (
                   <a
-                    href={`https://themeadowlens-app-green.vercel.app/art/${editingArtwork.slug.current}`}
+                    href={`https://themeadowlens.com/art/${editingArtwork.slug.current}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ fontSize: '0.8rem', color: '#059669', fontWeight: 600, textDecoration: 'underline' }}

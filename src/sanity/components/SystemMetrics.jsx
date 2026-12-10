@@ -318,7 +318,7 @@ export function SystemMetrics() {
                       {page.title || page.path}
                     </div>
                     <a
-                      href={`https://themeadowlens-app-green.vercel.app${page.path}`}
+                      href={`https://themeadowlens.com${page.path}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{
