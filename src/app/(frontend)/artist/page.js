@@ -3,7 +3,7 @@ import { client } from '../../../sanity/lib/client'
 import { urlForImage } from '../../../sanity/lib/image'
 import { PortableText } from '@portabletext/react'
 
-export const revalidate = 0
+export const revalidate = 60
 
 export const metadata = {
   title: 'The Artist — David McClure | Northern NJ Wildlife Photographer | The Meadow Lens',

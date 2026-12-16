@@ -3,7 +3,7 @@ import Link from 'next/link'
 import FeaturedTicker from '../components/FeaturedTicker'
 import { PortableText } from '@portabletext/react'
 
-export const revalidate = 0 
+export const revalidate = 60
 
 function hexToRgba(hex, opacityPercent = 75) {
   const cleanHex = String(hex || '#0B1528').replace('#', '').trim()

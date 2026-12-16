@@ -30,6 +30,15 @@ export async function POST(request) {
         : 'Direct / Bookmark';
 
     const ua = (request.headers.get('user-agent') || '').toLowerCase();
+    // Skip search engine crawlers & headless bots so they never waste Sanity API quota
+    if (
+      !ua ||
+      /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|bingpreview|whatsapp|telegram|headless|lighthouse|pingdom|uptimerobot|semrush|ahrefs|mj12bot|bytespider|gptbot|claudebot/i.test(
+        ua
+      )
+    ) {
+      return NextResponse.json({ ok: true, skipped: 'bot' });
+    }
     const isMobile = /iphone|ipod|android.*mobile|windows phone|blackberry/i.test(ua) || body.device === 'mobile';
     const isTablet = /ipad|android(?!.*mobile)|tablet/i.test(ua) || body.device === 'tablet';
     const deviceType = isMobile ? 'mobile' : isTablet ? 'tablet' : 'desktop';

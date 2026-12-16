@@ -27,7 +27,7 @@ export const metadata = {
 };
 
 export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 3600;
 
 function cleanDisplayTitle(art) {
   if (art?.displayTitle && art.displayTitle.trim()) return art.displayTitle.trim();

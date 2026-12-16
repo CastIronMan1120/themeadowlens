@@ -1,7 +1,7 @@
 import { client } from '../../../sanity/lib/client'
 import Link from 'next/link'
 
-export const revalidate = 0
+export const revalidate = 300
 
 export const metadata = {
   title: 'Content Index (A–Z Wildlife & Bird Glossary) | The Meadow Lens',
