@@ -24,8 +24,25 @@ export const metadata = {
     title: 'Content Index (A–Z Wildlife & Bird Glossary) | The Meadow Lens',
     description:
       'Browse the complete A–Z alphabetical Content Index of 240+ bird, wildlife, and botanical subjects photographed in the New Jersey Meadowlands by David McClure.',
-    url: '/bird-index',
+    url: 'https://themeadowlens.com/bird-index',
     type: 'website',
+    images: [
+      {
+        url: 'https://cdn.sanity.io/images/h7ncr8cq/production/eeb19431e524e43391ed803793c9a8f076b20756-1376x768.jpg?w=1200&h=630&fit=crop&q=90&auto=format',
+        width: 1200,
+        height: 630,
+        alt: 'The Meadow Lens — A–Z Wildlife & Bird Content Index',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Content Index (A–Z Wildlife & Bird Glossary) | The Meadow Lens',
+    description:
+      'Browse 240+ bird, wildlife, and nature subjects photographed in the New Jersey Meadowlands by David McClure.',
+    images: [
+      'https://cdn.sanity.io/images/h7ncr8cq/production/eeb19431e524e43391ed803793c9a8f076b20756-1376x768.jpg?w=1200&h=630&fit=crop&q=90&auto=format',
+    ],
   },
 }
 

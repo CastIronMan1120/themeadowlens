@@ -20,9 +20,26 @@ export const metadata = {
   openGraph: {
     title: 'Site Directory & Complete Fine Art Index | The Meadow Lens',
     description:
-      'Navigate the complete architectural directory of The Meadow Lens — indexing all Core Pages, Root Venues, Sub-Venues, 240+ Species Galleries, and 1,150+ Collector Fine Art Product Pages.',
-    url: '/sitemap',
+      'Navigate the complete architectural directory of The Meadow Lens — indexing all Core Pages, Root Venues, Sub-Venues, 240+ Species Galleries, and Collector Fine Art Product Pages.',
+    url: 'https://themeadowlens.com/sitemap',
     type: 'website',
+    images: [
+      {
+        url: 'https://cdn.sanity.io/images/h7ncr8cq/production/eeb19431e524e43391ed803793c9a8f076b20756-1376x768.jpg?w=1200&h=630&fit=crop&q=90&auto=format',
+        width: 1200,
+        height: 630,
+        alt: 'The Meadow Lens — Site Directory & Complete Fine Art Index',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Site Directory & Complete Fine Art Index | The Meadow Lens',
+    description:
+      'Complete architectural directory of all Venues, Sub-Venues, Species Galleries, and Collector Fine Art Photographs on The Meadow Lens.',
+    images: [
+      'https://cdn.sanity.io/images/h7ncr8cq/production/eeb19431e524e43391ed803793c9a8f076b20756-1376x768.jpg?w=1200&h=630&fit=crop&q=90&auto=format',
+    ],
   },
 };
 

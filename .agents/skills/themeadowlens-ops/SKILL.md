@@ -27,3 +27,9 @@ Do NOT use PowerShell shell redirection (`echo "text" >> file.md`) to write or a
 If the user attempts to log into the embedded Sanity Studio (`/studio`) or `sanity.io/manage` and receives a "You have no projects" or "Access Denied" error, do NOT attempt to recreate the project or assume the database was deleted.
 *   **The Cause:** Sanity is strictly locked to the exact OAuth provider (Google/GitHub) and email address used during creation. Browsers often auto-login with a different default email.
 *   **The Fix:** Instruct the user to log out of `sanity.io/manage` entirely and systematically attempt to log in using their other Google or GitHub accounts until the `themeadowlens` project ID (`h7ncr8cq`) appears.
+
+## 6. Vercel & Sanity Caching / Cost Guardrails (2,500+ Artwork Catalog)
+*   **Never read `searchParams` in Server Components on catalog routes** (`/art/[slug]`, `/category/[...slug]`, `/species/[speciesName]`): doing so forces dynamic rendering and bypasses Vercel Edge CDN caching across all ~2,500 pages. Keep query-param behavior (such as `?from=spotlight`) inside `'use client'` components wrapped in `<Suspense>`.
+*   **Never use `export const dynamic = 'force-dynamic'`** on `/sitemap.xml`, `/sitemap`, or public gallery pages. Use ISR `revalidate` (`300` homepage/layout, `3600` venues/artist/news, `86400` artworks/species/index/sitemaps).
+*   **Keep `useCdn: true`** in `src/sanity/lib/client.js` and `src/app/sitemap.js` so frontend reads use Sanity's free Edge CDN (`500K` req/mo) instead of uncached API requests (`100K` req/mo).
+*   **Keep aggressive AI/SEO scrapers blocked** in `src/app/robots.js` (`GPTBot`, `Bytespider`, `ClaudeBot`, `CCBot`, `AhrefsBot`, `SemrushBot`, etc.) while keeping `Googlebot` and `Bingbot` allowed.

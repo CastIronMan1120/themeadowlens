@@ -23,8 +23,25 @@ export const metadata = {
     title: "What's New — Dispatches from Exit 16W & Field Notes | The Meadow Lens",
     description:
       'Read the latest field dispatches, migratory bird sightings, macro photography updates, and fine art exhibition announcements from Exit 16W by David McClure.',
-    url: '/news',
+    url: 'https://themeadowlens.com/news',
     type: 'website',
+    images: [
+      {
+        url: 'https://cdn.sanity.io/images/h7ncr8cq/production/eeb19431e524e43391ed803793c9a8f076b20756-1376x768.jpg?w=1200&h=630&fit=crop&q=90&auto=format',
+        width: 1200,
+        height: 630,
+        alt: "What's New — Dispatches from Exit 16W | The Meadow Lens",
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: "What's New — Dispatches from Exit 16W | The Meadow Lens",
+    description:
+      'Latest migratory bird sightings, field dispatches, and exhibition announcements from Exit 16W by David McClure.',
+    images: [
+      'https://cdn.sanity.io/images/h7ncr8cq/production/eeb19431e524e43391ed803793c9a8f076b20756-1376x768.jpg?w=1200&h=630&fit=crop&q=90&auto=format',
+    ],
   },
 }
 

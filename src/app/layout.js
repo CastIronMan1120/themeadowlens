@@ -10,8 +10,8 @@ export const viewport = {
 
 export const metadata = {
   metadataBase: new URL('https://themeadowlens.com'),
-  title: "The Meadow Lens | NJ Meadowlands Bird, Wildlife & Nature Photography by David McClure",
-  description: "Explore The Meadow Lens by Northern NJ native David McClure — fine art photography of birds, wildlife, flora, fauna, and NYC skyline vistas captured across the New Jersey Meadowlands and Atlantic Flyway.",
+  title: "The Meadow Lens | NJ Meadowlands Bird & Wildlife Photography by David McClure",
+  description: "Fine art bird, wildlife, nature, and NYC skyline photography from the New Jersey Meadowlands and Atlantic Flyway by Northern NJ photographer David McClure.",
   keywords: [
     "The Meadow Lens",
     "David McClure Photography",
@@ -39,20 +39,28 @@ export const metadata = {
     },
   },
   openGraph: {
-    title: "The Meadow Lens | NJ Meadowlands Bird & Nature Photography by David McClure",
+    title: "The Meadow Lens | NJ Meadowlands Bird & Wildlife Photography by David McClure",
     description: "Fine art photography of birds, wildlife, flora, fauna, and scenic vistas captured across the New Jersey Meadowlands by David McClure.",
     url: 'https://themeadowlens.com',
     siteName: 'The Meadow Lens',
     images: [
       {
-        url: 'https://cdn.sanity.io/images/h7ncr8cq/production/e9e353906b85748121aaa9747813c81f602079e6-515x432.png',
-        width: 515,
-        height: 432,
-        alt: 'The Meadow Lens — Fine Art Photography by David McClure',
+        url: 'https://cdn.sanity.io/images/h7ncr8cq/production/eeb19431e524e43391ed803793c9a8f076b20756-1376x768.jpg?w=1200&h=630&fit=crop&q=90&auto=format',
+        width: 1200,
+        height: 630,
+        alt: 'The Meadow Lens — Fine Art Bird & Wildlife Photography by David McClure',
       },
     ],
     locale: 'en_US',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: "The Meadow Lens | NJ Meadowlands Bird & Wildlife Photography",
+    description: "Fine art bird, wildlife, and nature photography from the New Jersey Meadowlands and Atlantic Flyway by David McClure.",
+    images: [
+      'https://cdn.sanity.io/images/h7ncr8cq/production/eeb19431e524e43391ed803793c9a8f076b20756-1376x768.jpg?w=1200&h=630&fit=crop&q=90&auto=format',
+    ],
   },
 };
 

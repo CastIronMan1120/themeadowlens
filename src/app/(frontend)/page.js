@@ -180,8 +180,49 @@ export default async function Home() {
   const billboardFontWeightNum = Number(homepage?.billboardFontWeight || 600) || 600
   const billboardOverlayBgRgba = hexToRgba(billboardBgColor, billboardBgOpacity)
 
+  const homepageStructuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'The Meadow Lens',
+      url: 'https://themeadowlens.com',
+      description:
+        'Fine art bird, wildlife, nature, and NYC skyline photography from the New Jersey Meadowlands and Atlantic Flyway by David McClure.',
+      publisher: {
+        '@type': 'Person',
+        name: 'David McClure',
+        url: 'https://themeadowlens.com/artist',
+      },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: 'David McClure',
+      jobTitle: 'Fine Art Bird & Wildlife Photographer',
+      url: 'https://themeadowlens.com/artist',
+      homeLocation: {
+        '@type': 'Place',
+        name: 'New Jersey Meadowlands (Exit 16W, Atlantic Flyway)',
+      },
+      knowsAbout: [
+        'Bird Photography',
+        'Wildlife Photography',
+        'New Jersey Meadowlands',
+        'Atlantic Flyway',
+        'Fine Art Nature Prints',
+      ],
+    },
+  ]
+
   return (
     <main className="min-h-screen bg-black">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homepageStructuredData) }}
+      />
+      <h1 className="sr-only">
+        The Meadow Lens — New Jersey Meadowlands Bird, Wildlife &amp; Nature Photography by David McClure
+      </h1>
       
       {/* 1. THE WELCOME ENTRANCE (Twin 50/50 16:9 Static Panels + Optional Customizable Welcome Overlay) */}
       <section className="relative w-full pt-1 sm:pt-1.5 md:pt-2 pb-5 sm:pb-7 px-4 sm:px-6 md:px-10 lg:px-14 max-w-[2100px] mx-auto">

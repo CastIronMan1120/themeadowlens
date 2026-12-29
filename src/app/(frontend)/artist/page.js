@@ -25,8 +25,25 @@ export const metadata = {
     title: 'The Artist — David McClure | Northern NJ Wildlife Photographer | The Meadow Lens',
     description:
       'Meet Northern New Jersey native and fine art wildlife photographer David McClure — chronicling the birds, marshes, creeks, and NYC skyline vistas of Exit 16W along the Atlantic Flyway.',
-    url: '/artist',
+    url: 'https://themeadowlens.com/artist',
     type: 'profile',
+    images: [
+      {
+        url: 'https://cdn.sanity.io/images/h7ncr8cq/production/7e37a8bca766d3d50f7493d5331e18614595b3de-1200x800.jpg?w=1200&h=630&fit=crop&q=90&auto=format',
+        width: 1200,
+        height: 630,
+        alt: 'David McClure — Northern NJ Wildlife Photographer at Mill Creek Marsh',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'The Artist — David McClure | The Meadow Lens',
+    description:
+      'Meet Northern NJ fine art bird and wildlife photographer David McClure, photographing Exit 16W and the Atlantic Flyway.',
+    images: [
+      'https://cdn.sanity.io/images/h7ncr8cq/production/7e37a8bca766d3d50f7493d5331e18614595b3de-1200x800.jpg?w=1200&h=630&fit=crop&q=90&auto=format',
+    ],
   },
 }
 
@@ -60,8 +77,27 @@ export default async function ArtistPage() {
   const firstHalfBio = bioBlocks.slice(0, splitIdx)
   const secondHalfBio = bioBlocks.slice(splitIdx)
 
+  const artistStructuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    url: 'https://themeadowlens.com/artist',
+    mainEntity: {
+      '@type': 'Person',
+      name,
+      jobTitle: 'Fine Art Bird & Wildlife Photographer',
+      image: primaryPortraitUrl,
+      url: 'https://themeadowlens.com/artist',
+      description:
+        'Northern New Jersey native and fine art wildlife photographer chronicling the birds, marshes, creeks, and NYC skyline vistas of Exit 16W along the Atlantic Flyway.',
+    },
+  }
+
   return (
     <main className="min-h-screen bg-black text-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(artistStructuredData) }}
+      />
       <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 md:px-10 lg:px-14 pt-6 sm:pt-10 md:pt-12 pb-16 sm:pb-24">
         {/* 1. Editorial Hero Header */}
         <header className="text-center max-w-3xl mx-auto mb-10 sm:mb-14 md:mb-16">

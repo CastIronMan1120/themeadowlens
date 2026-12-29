@@ -58,14 +58,14 @@ export default function Navigation({
             <div className="flex items-end justify-between gap-2 sm:gap-4 w-full">
               {/* Brand Title: "The" (White), "Meadow" (Sage Marsh Green #9AB17A), "Lens" (Dusk Gold #F7C873) */}
               <Link href="/" className="group relative z-50 min-w-0 shrink pr-1 sm:pr-2 block">
-                <h1 
+                <div
                   className="leading-none -mb-[0.27em] whitespace-nowrap tracking-normal font-normal drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] transition-opacity duration-200 group-hover:opacity-90 text-[clamp(1.25rem,6.1vw,1.7rem)] sm:text-4xl md:text-[46px] xl:text-[54px]"
                   style={{ fontFamily: 'var(--font-logo)' }}
                 >
                   <span className="text-white">The </span>
                   <span style={{ color: '#9AB17A' }}>Meadow </span>
                   <span style={{ color: '#F7C873' }}>Lens</span>
-                </h1>
+                </div>
               </Link>
 
               {/* Desktop Navigation — visual bottom of text aligned on the exact same horizontal line as the bottom of "The Meadow Lens" */}

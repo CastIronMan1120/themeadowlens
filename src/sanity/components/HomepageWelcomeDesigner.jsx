@@ -880,6 +880,15 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
       tx.delete('drafts.homepage');
       await tx.commit();
 
+      // Trigger instant on-demand ISR refresh so changes appear live in ~1 second
+      try {
+        await fetch('/api/revalidate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ paths: ['/'] }),
+        });
+      } catch (_) {}
+
       setSaveMessage('✓ Saved & Published Homepage Panels & Featured Ticker Live to Website!');
       if (onSaved) {
         await onSaved();
