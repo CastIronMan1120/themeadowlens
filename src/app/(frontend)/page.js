@@ -3,7 +3,7 @@ import Link from 'next/link'
 import FeaturedTicker from '../components/FeaturedTicker'
 import { PortableText } from '@portabletext/react'
 
-export const revalidate = 60
+export const revalidate = 300
 
 function hexToRgba(hex, opacityPercent = 75) {
   const cleanHex = String(hex || '#0B1528').replace('#', '').trim()
@@ -47,8 +47,12 @@ export default async function Home() {
     welcomeText,
     quote,
     showFeaturedTicker,
+    spotlightSubtitle,
     featuredTickerSpeed,
     showWelcomeOverlay,
+    heroImageFit,
+    heroImageScale,
+    heroImageRounded,
     rightPanelFit,
     welcomeBgColor,
     welcomeBgOpacity,
@@ -82,6 +86,20 @@ export default async function Home() {
   const defaultChristmasBillboardImage = "https://cdn.sanity.io/images/h7ncr8cq/production/2b3e3655d851abcea1a7518aa50d0abe75d1c5ae-1376x768.jpg"
   
   const heroImageUrl = homepage?.heroImageUrl || defaultHeroLogo
+  const heroImageFitClass = homepage?.heroImageFit === 'cover' ? 'object-cover' : 'object-contain'
+  const heroImageScale =
+    typeof homepage?.heroImageScale === 'number' && !Number.isNaN(homepage.heroImageScale)
+      ? Math.max(60, Math.min(115, homepage.heroImageScale))
+      : 100
+  const heroImageRoundedClass =
+    homepage?.heroImageRounded === 'none'
+      ? 'rounded-none'
+      : homepage?.heroImageRounded === 'sm'
+      ? 'rounded-md'
+      : homepage?.heroImageRounded === '2xl'
+      ? 'rounded-2xl'
+      : 'rounded-xl'
+  const spotlightSubtitle = (homepage?.spotlightSubtitle || '').trim()
   const rightPanelStaticUrl =
     homepage?.rightPanelImageUrl ||
     homepage?.featuredPhotos?.[0]?.url ||
@@ -170,13 +188,18 @@ export default async function Home() {
         
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 lg:gap-6 items-start w-full">
           
-          {/* Left Column: 100% Round Circular Lens in 16:9 Rectangular Panorama (Matched 50/50 Twin 16:9 Rectangle) */}
+          {/* Left Column: Replaceable 16:9 Hero Image (Customizable Fit, Size/Scale & Corner Rounding) */}
           <div className="w-full">
-            <div className="w-full aspect-[16/9] relative rounded-xl overflow-hidden border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] bg-neutral-950">
+            <div
+              className={`w-full aspect-[16/9] relative ${heroImageRoundedClass} overflow-hidden border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] bg-neutral-950 flex items-center justify-center`}
+            >
               <img 
                 src={`${heroImageUrl}?w=1600&q=95&auto=format`} 
                 alt="The Meadow Lens — Through the 600mm Lens" 
-                className="w-full h-full object-contain select-none block"
+                style={{
+                  transform: `scale(${(heroImageScale / 100).toFixed(2)})`,
+                }}
+                className={`w-full h-full ${heroImageFitClass} object-center ${heroImageRoundedClass} select-none block transition-transform duration-300`}
               />
             </div>
           </div>
@@ -261,6 +284,11 @@ export default async function Home() {
         <div className="w-full bg-neutral-950 border-t border-b border-neutral-800 pt-5 sm:pt-7 pb-3 sm:pb-4 text-center relative z-30">
           <h2 className="text-xl sm:text-2xl md:text-3xl font-light text-white tracking-[0.25em] sm:tracking-[0.3em] uppercase text-xs sm:text-sm">In the Spotlight</h2>
           <div className="w-12 h-[1px] bg-emerald-600 mx-auto mt-2 mb-4"></div>
+          {spotlightSubtitle && (
+            <p className="max-w-3xl mx-auto px-4 text-sm sm:text-base md:text-[17px] text-neutral-200 font-light italic tracking-wide leading-relaxed -mt-1.5 mb-4">
+              {spotlightSubtitle}
+            </p>
+          )}
           <FeaturedTicker artworks={homepage.featuredPhotos} speed={homepage?.featuredTickerSpeed || 60} />
         </div>
       )}

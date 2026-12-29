@@ -7,7 +7,7 @@ import { notFound } from 'next/navigation'
 import ArtworkOptions from '../../../components/ArtworkOptions'
 import ImageZoom from '../../../components/ImageZoom'
 
-export const revalidate = 60
+export const revalidate = 86400
 
 function extractStudyCode(artwork) {
   const source = `${artwork?.fileName || ''} ${artwork?.title || ''} ${artwork?.slug?.current || ''}`

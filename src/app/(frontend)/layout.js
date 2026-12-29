@@ -12,7 +12,7 @@ const modernLove = localFont({
   display: 'swap',
 });
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export default async function FrontendLayout({ children }) {
   const categoriesQuery = `*[_type == "category" && !defined(parentCategory)] | order(title asc) {

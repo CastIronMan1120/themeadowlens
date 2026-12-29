@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { client } from '../../../sanity/lib/client'
 import { PortableText } from '@portabletext/react'
 
-export const revalidate = 60
+export const revalidate = 3600
 
 export const metadata = {
   title: "What's New — Dispatches from Exit 16W & Field Notes | The Meadow Lens",

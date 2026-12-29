@@ -1,13 +1,12 @@
 import { createClient } from 'next-sanity';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 const client = createClient({
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET,
   apiVersion: '2023-05-03',
-  useCdn: false,
+  useCdn: true,
 });
 
 export default async function sitemap() {

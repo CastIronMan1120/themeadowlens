@@ -116,6 +116,9 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
     heroImageAssetId: 'image-eeb19431e524e43391ed803793c9a8f076b20756-1376x768-jpg',
     heroImageUrl:
       'https://cdn.sanity.io/images/h7ncr8cq/production/eeb19431e524e43391ed803793c9a8f076b20756-1376x768.jpg',
+    heroImageFit: 'contain',
+    heroImageScale: 100,
+    heroImageRounded: 'xl',
     rightPanelImageAssetId: 'image-5605871a7f1ecad1d40489e4b594c093c0c8bdbe-4756x3567-jpg',
     rightPanelImageUrl:
       'https://cdn.sanity.io/images/h7ncr8cq/production/5605871a7f1ecad1d40489e4b594c093c0c8bdbe-4756x3567.jpg',
@@ -135,6 +138,7 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
     sloganLine1: 'WOW-FACTOR: PHOTOGRAPHY OF BIRDS, WILDLIFE & NATURE',
     sloganLine2: '— WITH SPECIAL FOCUS ON THE NEW JERSEY MEADOWLANDS',
     showFeaturedTicker: true,
+    spotlightSubtitle: '',
     featuredTickerSpeed: 60,
     featuredArtworksList: [],
     showBillboard: true,
@@ -187,6 +191,9 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
         welcomeHeadline,
         welcomeText,
         showWelcomeOverlay,
+        heroImageFit,
+        heroImageScale,
+        heroImageRounded,
         rightPanelFit,
         welcomeBgColor,
         welcomeBgOpacity,
@@ -199,6 +206,7 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
         sloganLine1,
         sloganLine2,
         showFeaturedTicker,
+        spotlightSubtitle,
         featuredTickerSpeed,
         showBillboard,
         billboardFit,
@@ -288,6 +296,14 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
             hpDoc.heroImageUrl ||
             pubDoc?.heroImageUrl ||
             'https://cdn.sanity.io/images/h7ncr8cq/production/eeb19431e524e43391ed803793c9a8f076b20756-1376x768.jpg',
+          heroImageFit: hpDoc.heroImageFit || pubDoc?.heroImageFit || 'contain',
+          heroImageScale:
+            typeof hpDoc.heroImageScale === 'number' && !Number.isNaN(hpDoc.heroImageScale)
+              ? Math.max(60, Math.min(115, hpDoc.heroImageScale))
+              : typeof pubDoc?.heroImageScale === 'number' && !Number.isNaN(pubDoc.heroImageScale)
+              ? Math.max(60, Math.min(115, pubDoc.heroImageScale))
+              : 100,
+          heroImageRounded: hpDoc.heroImageRounded || pubDoc?.heroImageRounded || 'xl',
           rightPanelImageAssetId:
             hpDoc.rightPanelImageAssetId ||
             pubDoc?.rightPanelImageAssetId ||
@@ -323,6 +339,10 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
             pubDoc?.sloganLine2 ||
             '— WITH SPECIAL FOCUS ON THE NEW JERSEY MEADOWLANDS',
           showFeaturedTicker: hpDoc.showFeaturedTicker !== false,
+          spotlightSubtitle:
+            hpDoc.spotlightSubtitle !== undefined
+              ? hpDoc.spotlightSubtitle
+              : pubDoc?.spotlightSubtitle || '',
           featuredTickerSpeed:
             typeof hpDoc.featuredTickerSpeed === 'number' && !Number.isNaN(hpDoc.featuredTickerSpeed)
               ? Math.max(10, Math.min(300, hpDoc.featuredTickerSpeed))
@@ -762,6 +782,11 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
         };
       }
 
+      baseHp.heroImageFit = form.heroImageFit === 'cover' ? 'cover' : 'contain';
+      baseHp.heroImageScale = Math.max(60, Math.min(115, Number(form.heroImageScale ?? 100)));
+      baseHp.heroImageRounded = ['none', 'sm', 'xl', '2xl'].includes(form.heroImageRounded)
+        ? form.heroImageRounded
+        : 'xl';
       baseHp.rightPanelFit = form.rightPanelFit === 'contain' ? 'contain' : 'cover';
       baseHp.showWelcomeOverlay = Boolean(form.showWelcomeOverlay);
       baseHp.welcomeHeadline = (form.welcomeHeadline || '').trim() || 'Welcome to The Meadow Lens';
@@ -780,6 +805,7 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
         (form.sloganLine2 || '').trim() ||
         '— WITH SPECIAL FOCUS ON THE NEW JERSEY MEADOWLANDS';
       baseHp.showFeaturedTicker = form.showFeaturedTicker !== false;
+      baseHp.spotlightSubtitle = String(form.spotlightSubtitle ?? '').trim();
       baseHp.featuredTickerSpeed = Math.max(
         10,
         Math.min(300, Number(form.featuredTickerSpeed ?? 60))
@@ -1149,10 +1175,20 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
               style={{
                 position: 'relative',
                 aspectRatio: '16 / 9',
-                borderRadius: '10px',
+                borderRadius:
+                  form.heroImageRounded === 'none'
+                    ? '0px'
+                    : form.heroImageRounded === 'sm'
+                    ? '6px'
+                    : form.heroImageRounded === '2xl'
+                    ? '16px'
+                    : '10px',
                 overflow: 'hidden',
                 border: '1px solid rgba(255,255,255,0.18)',
                 background: '#0a0a0a',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
               <img
@@ -1161,7 +1197,17 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
                 style={{
                   width: '100%',
                   height: '100%',
-                  objectFit: 'contain',
+                  objectFit: form.heroImageFit === 'cover' ? 'cover' : 'contain',
+                  transform: `scale(${(Math.max(60, Math.min(115, Number(form.heroImageScale ?? 100))) / 100).toFixed(2)})`,
+                  borderRadius:
+                    form.heroImageRounded === 'none'
+                      ? '0px'
+                      : form.heroImageRounded === 'sm'
+                      ? '6px'
+                      : form.heroImageRounded === '2xl'
+                      ? '16px'
+                      : '10px',
+                  transition: 'transform 0.2s ease, border-radius 0.2s ease',
                   display: 'block',
                 }}
               />
@@ -1178,7 +1224,7 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
                   fontWeight: 600,
                 }}
               >
-                Left Panel Static Image (16:9)
+                Left Panel ({form.heroImageFit === 'cover' ? 'Fill' : 'Fit'} · {form.heroImageScale ?? 100}% · {form.heroImageRounded === 'none' ? 'Square' : form.heroImageRounded === 'sm' ? 'Subtle' : form.heroImageRounded === '2xl' ? 'Extra Round' : 'Rounded'})
               </div>
             </div>
 
@@ -1390,6 +1436,142 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
               >
                 ↺ Restore 600mm Lens Graphic
               </button>
+            </div>
+
+            {/* Left Panel Fit Mode, Size / Scale & Corner Rounding Controls */}
+            <div
+              style={{
+                marginTop: '0.85rem',
+                paddingTop: '0.75rem',
+                borderTop: '1px solid #cbd5e1',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.65rem',
+              }}
+            >
+              {/* Fit Mode */}
+              <div>
+                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#334155', marginBottom: '0.3rem' }}>
+                  📐 Image Fit Mode (Match Right Panel)
+                </div>
+                <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                  {[
+                    { value: 'cover', label: 'Fill Frame Edge-to-Edge (Match Right)' },
+                    { value: 'contain', label: 'Fit Full Image (Uncropped)' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setForm((prev) => ({ ...prev, heroImageFit: opt.value }))}
+                      style={{
+                        padding: '0.35rem 0.65rem',
+                        borderRadius: '6px',
+                        border:
+                          (form.heroImageFit || 'contain') === opt.value
+                            ? '2px solid #2563eb'
+                            : '1px solid #cbd5e1',
+                        background:
+                          (form.heroImageFit || 'contain') === opt.value ? '#eff6ff' : '#ffffff',
+                        color: '#0f172a',
+                        fontSize: '0.73rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Size / Scale Slider */}
+              <div>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginBottom: '0.25rem',
+                  }}
+                >
+                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#334155' }}>
+                    🔍 Image Size / Scale: {form.heroImageScale ?? 100}%
+                  </span>
+                  <div style={{ display: 'flex', gap: '0.25rem' }}>
+                    {[85, 100, 110].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setForm((prev) => ({ ...prev, heroImageScale: preset }))}
+                        style={{
+                          padding: '0.15rem 0.45rem',
+                          borderRadius: '4px',
+                          border:
+                            Number(form.heroImageScale ?? 100) === preset
+                              ? '1px solid #2563eb'
+                              : '1px solid #cbd5e1',
+                          background:
+                            Number(form.heroImageScale ?? 100) === preset ? '#eff6ff' : '#ffffff',
+                          color: '#1e293b',
+                          fontSize: '0.68rem',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {preset}%
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  min="60"
+                  max="115"
+                  step="1"
+                  value={form.heroImageScale ?? 100}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, heroImageScale: Number(e.target.value) }))
+                  }
+                  style={{ width: '100%', accentColor: '#2563eb', cursor: 'pointer' }}
+                />
+              </div>
+
+              {/* Corner Rounding */}
+              <div>
+                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#334155', marginBottom: '0.3rem' }}>
+                  ⬜ Corner Rounding
+                </div>
+                <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                  {[
+                    { value: 'none', label: 'Square' },
+                    { value: 'sm', label: 'Subtle' },
+                    { value: 'xl', label: 'Rounded (Match Right)' },
+                    { value: '2xl', label: 'Extra Rounded' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setForm((prev) => ({ ...prev, heroImageRounded: opt.value }))}
+                      style={{
+                        padding: '0.32rem 0.6rem',
+                        borderRadius: '6px',
+                        border:
+                          (form.heroImageRounded || 'xl') === opt.value
+                            ? '2px solid #2563eb'
+                            : '1px solid #cbd5e1',
+                        background:
+                          (form.heroImageRounded || 'xl') === opt.value ? '#eff6ff' : '#ffffff',
+                        color: '#0f172a',
+                        fontSize: '0.72rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
 
@@ -2093,6 +2275,77 @@ export function HomepageWelcomeDesigner({ onClose = null, isModal = false, onSav
                 />
                 <span style={{ fontSize: '0.7rem', color: '#64748b' }}>(Lower = Faster)</span>
               </div>
+            </div>
+          </div>
+
+          {/* 4.0 OPTIONAL SUBTITLE / DESCRIPTION UNDER "IN THE SPOTLIGHT" */}
+          <div
+            style={{
+              background: '#ffffff',
+              border: '1px solid #d8b4fe',
+              borderRadius: '10px',
+              padding: '0.85rem 1rem',
+              marginBottom: '1rem',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '0.5rem',
+                marginBottom: '0.4rem',
+              }}
+            >
+              <label
+                htmlFor="spotlight-subtitle-input"
+                style={{ fontSize: '0.82rem', fontWeight: 700, color: '#581c87' }}
+              >
+                📝 &ldquo;In the Spotlight&rdquo; Subtitle / Description Sentence (Optional)
+              </label>
+              {form.spotlightSubtitle && (
+                <button
+                  type="button"
+                  onClick={() => setForm((prev) => ({ ...prev, spotlightSubtitle: '' }))}
+                  style={{
+                    padding: '0.2rem 0.55rem',
+                    borderRadius: '5px',
+                    border: '1px solid #cbd5e1',
+                    background: '#f8fafc',
+                    color: '#475569',
+                    fontSize: '0.7rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  ✕ Clear
+                </button>
+              )}
+            </div>
+            <input
+              id="spotlight-subtitle-input"
+              type="text"
+              value={form.spotlightSubtitle || ''}
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  spotlightSubtitle: e.target.value,
+                }))
+              }
+              placeholder="e.g., Today's exciting photo series of native meadowlands Hawk Harassing a Northern Harrier"
+              style={{
+                width: '100%',
+                padding: '0.55rem 0.75rem',
+                borderRadius: '7px',
+                border: '1px solid #c084fc',
+                fontSize: '0.85rem',
+                color: '#0f172a',
+                background: '#fdfcff',
+                boxSizing: 'border-box',
+              }}
+            />
+            <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '0.35rem' }}>
+              Displays directly below &ldquo;IN THE SPOTLIGHT&rdquo; on the homepage. Leave blank to hide.
             </div>
           </div>
 

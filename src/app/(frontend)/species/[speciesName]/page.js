@@ -3,7 +3,7 @@ import Gallery from '../../../components/Gallery'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 
-export const revalidate = 300
+export const revalidate = 86400
 
 export async function generateMetadata({ params }) {
   const { speciesName } = await params

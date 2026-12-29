@@ -693,6 +693,44 @@ export const homepage = {
       description: 'The static 16:9 image displayed on the left side of the homepage hero (e.g., 600mm Lens Panorama).'
     },
     {
+      name: 'heroImageFit',
+      title: 'Left Panel Image Fit Mode',
+      type: 'string',
+      initialValue: 'contain',
+      options: {
+        list: [
+          { title: 'Fill 16:9 Frame Edge-to-Edge (Cover — Match Right Panel)', value: 'cover' },
+          { title: 'Fit Entire Uncropped Image (Contain)', value: 'contain' }
+        ],
+        layout: 'radio'
+      },
+      description: 'Controls whether the left-panel hero image fills the 16:9 frame edge-to-edge (matching the right panel) or shows the entire uncropped image.'
+    },
+    {
+      name: 'heroImageScale',
+      title: 'Left Panel Image Size / Scale (%)',
+      type: 'number',
+      initialValue: 100,
+      validation: (Rule) => Rule.min(60).max(115),
+      description: 'Adjust the display size of the left-panel hero image from 60% (smaller with frame padding) to 115% (slight zoom). Default: 100%.'
+    },
+    {
+      name: 'heroImageRounded',
+      title: 'Left Panel Corner Rounding',
+      type: 'string',
+      initialValue: 'xl',
+      options: {
+        list: [
+          { title: 'Square Corners (None)', value: 'none' },
+          { title: 'Subtle Rounded', value: 'sm' },
+          { title: 'Standard Rounded (Matches Right Panel — Default)', value: 'xl' },
+          { title: 'Extra Rounded', value: '2xl' }
+        ],
+        layout: 'radio'
+      },
+      description: 'Match the rounded corners of the right panel or choose a custom corner radius for the left hero image.'
+    },
+    {
       name: 'rightPanelImage',
       title: 'Right Panel Static Welcome Image (16:9 Frame)',
       type: 'image',
@@ -854,6 +892,12 @@ export const homepage = {
       type: 'boolean',
       initialValue: true,
       description: 'Switch the scrolling "In the Spotlight" Ticker ON or OFF on the Homepage without losing your saved ticker photo lineup.'
+    },
+    {
+      name: 'spotlightSubtitle',
+      title: '"In the Spotlight" Subtitle / Description Sentence (Optional)',
+      type: 'string',
+      description: 'Optional descriptive sentence shown directly underneath "In the Spotlight" on the homepage (e.g., "Today\'s exciting photo series of native meadowlands Hawk Harassing a Northern Harrier"). Leave blank to hide.'
     },
     {
       name: 'featuredArtworks',
