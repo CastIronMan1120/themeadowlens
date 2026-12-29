@@ -1,5 +1,8 @@
 import { Analytics } from '@vercel/analytics/react';
+import Script from 'next/script';
 import "./globals.css";
+
+const GA_MEASUREMENT_ID = 'G-7GX263NM76';
 
 export const viewport = {
   width: 'device-width',
@@ -73,6 +76,18 @@ export default function RootLayout({ children }) {
       <body className="bg-black text-white">
         {children}
         <Analytics />
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics-ga4" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '${GA_MEASUREMENT_ID}', { anonymize_ip: true });
+          `}
+        </Script>
       </body>
     </html>
   );

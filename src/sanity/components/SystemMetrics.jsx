@@ -1,6 +1,13 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useClient } from 'sanity';
 
+const GA4_DASHBOARD_URL =
+  'https://analytics.google.com/analytics/web/#/a422190313p571965230/reports/intelligenthome';
+const VERCEL_ANALYTICS_URL =
+  'https://vercel.com/dmc112058-5136/themeadowlens-app/analytics';
+const GSC_DASHBOARD_URL =
+  'https://search.google.com/search-console?resource_id=https%3A%2F%2Fthemeadowlens.com%2F';
+
 export function SystemMetrics() {
   const client = useClient({ apiVersion: '2024-03-01', useCdn: false });
   const [data, setData] = useState({
@@ -11,7 +18,6 @@ export function SystemMetrics() {
     warehouseCount: 0,
     venueCount: 0,
     leadCount: 0,
-    analytics: null,
   });
 
   const fetchMetrics = useCallback(async () => {
@@ -21,10 +27,9 @@ export function SystemMetrics() {
         "storageCount": count(*[_type == "sanity.imageAsset"]),
         "storageBytes": math::sum(*[_type == "sanity.imageAsset"].size),
         "publishedCount": count(*[_type == "artwork" && !(_id in path("drafts.**")) && defined(category)]),
-        "warehouseCount": count(*[_type == "artwork" && !defined(category)]),
+        "warehouseCount": count(*[_type == "artwork" && !defined(category) && spotlightOnly != true]),
         "venueCount": count(*[_type == "category" && !(_id in path("drafts.**"))]),
-        "leadCount": count(*[_type == "lead"]),
-        "analytics": *[_id == "siteAnalytics"][0]
+        "leadCount": count(*[_type == "lead"])
       }`);
       setData({
         loading: false,
@@ -34,7 +39,6 @@ export function SystemMetrics() {
         warehouseCount: result.warehouseCount || 0,
         venueCount: result.venueCount || 0,
         leadCount: result.leadCount || 0,
-        analytics: result.analytics || null,
       });
     } catch (err) {
       console.error('Error fetching SystemMetrics:', err);
@@ -47,26 +51,8 @@ export function SystemMetrics() {
   }, [fetchMetrics]);
 
   const gbUsed = ((data.storageBytes || 0) / (1024 * 1024 * 1024)).toFixed(2);
-  const gbLimit = 10.0;
+  const gbLimit = 100.0;
   const percentage = Math.min((parseFloat(gbUsed) / gbLimit) * 100, 100);
-
-  const analytics = data.analytics || {};
-  const totalViews = analytics.totalViews || 0;
-  const desktopViews = analytics.desktopViews || 0;
-  const mobileViews = (analytics.mobileViews || 0) + (analytics.tabletViews || 0);
-
-  const todayKey = new Date().toISOString().slice(0, 10);
-  const dailyViews = Array.isArray(analytics.dailyViews) ? analytics.dailyViews : [];
-  const todayEntry = dailyViews.find((d) => d.date === todayKey);
-  const viewsToday = todayEntry ? todayEntry.views : 0;
-
-  const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-  const viewsLast7Days = dailyViews
-    .filter((d) => d.date >= sevenDaysAgo)
-    .reduce((sum, d) => sum + (d.views || 0), 0);
-
-  const topPages = Array.isArray(analytics.topPages) ? analytics.topPages.slice(0, 15) : [];
-  const recentVisits = Array.isArray(analytics.recentVisits) ? analytics.recentVisits.slice(0, 15) : [];
 
   return (
     <div
@@ -114,391 +100,304 @@ export function SystemMetrics() {
                 color: '#34d399',
               }}
             >
-              Live Website Analytics + Sanity Cloud Telemetry
+              Analytics Command Center + Sanity Cloud Telemetry
             </span>
           </div>
           <h2 style={{ fontSize: '1.75rem', margin: 0, fontWeight: 700, color: '#ffffff' }}>
-            Visitor Traffic, Top Pages &amp; System Storage
+            Traffic Analytics, Google Search &amp; Gallery Storage
           </h2>
           <p style={{ color: '#94a3b8', margin: '0.35rem 0 0 0', fontSize: '0.9rem' }}>
-            Real-time page views, device breakdown, top-visited venues &amp; photographs, and Sanity Cloud storage metrics.
+            Bot-filtered visitor traffic is tracked live by Google Analytics 4 (G-7GX263NM76), Vercel Web Analytics, and Google Search Console.
           </p>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
-          <button
-            type="button"
-            onClick={fetchMetrics}
-            style={{
-              padding: '0.6rem 1.1rem',
-              borderRadius: '8px',
-              border: '1px solid #334155',
-              background: '#1e293b',
-              color: '#f8fafc',
-              fontSize: '0.82rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            ↻ Refresh Live Metrics
-          </button>
-          <a
-            href="https://vercel.com/dmc112058-5136/themeadowlens-app/analytics"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              padding: '0.6rem 1.1rem',
-              borderRadius: '8px',
-              border: '1px solid rgba(16, 185, 129, 0.45)',
-              background: 'rgba(6, 78, 59, 0.55)',
-              color: '#6ee7b7',
-              fontSize: '0.82rem',
-              fontWeight: 600,
-              textDecoration: 'none',
-            }}
-          >
-            Open Vercel Web Analytics ↗
-          </a>
-        </div>
+        <button
+          type="button"
+          onClick={fetchMetrics}
+          style={{
+            padding: '0.6rem 1.1rem',
+            borderRadius: '8px',
+            border: '1px solid #334155',
+            background: '#1e293b',
+            color: '#f8fafc',
+            fontSize: '0.82rem',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          ↻ Refresh Gallery Metrics
+        </button>
       </div>
 
-      {/* SECTION 1: Traffic & Visitor KPIs */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: '1rem',
-          marginBottom: '1.75rem',
-        }}
-      >
+      {/* 1. OFFICIAL LIVE ANALYTICS DASHBOARDS (3-TOOL STACK) */}
+      <div style={{ marginBottom: '2rem' }}>
         <div
           style={{
-            background: '#111827',
-            border: '1px solid #1e293b',
-            borderRadius: '12px',
-            padding: '1.25rem',
+            fontSize: '0.8rem',
+            fontWeight: 700,
+            textTransform: 'uppercase',
+            letterSpacing: '0.1em',
+            color: '#94a3b8',
+            marginBottom: '0.85rem',
           }}
         >
-          <p style={{ margin: 0, fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-            Views Today ({todayKey})
-          </p>
-          <p style={{ margin: '0.4rem 0 0 0', fontSize: '2.1rem', fontWeight: 700, color: '#34d399' }}>
-            {data.loading ? '...' : viewsToday.toLocaleString()}
-          </p>
-          <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.75rem', color: '#64748b' }}>
-            Live frontend page views today
-          </p>
+          📊 Live Traffic &amp; SEO Dashboards (Bot-Filtered &amp; Accurate)
         </div>
-
         <div
           style={{
-            background: '#111827',
-            border: '1px solid #1e293b',
-            borderRadius: '12px',
-            padding: '1.25rem',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+            gap: '1.1rem',
           }}
         >
-          <p style={{ margin: 0, fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-            Last 7 Days Views
-          </p>
-          <p style={{ margin: '0.4rem 0 0 0', fontSize: '2.1rem', fontWeight: 700, color: '#60a5fa' }}>
-            {data.loading ? '...' : viewsLast7Days.toLocaleString()}
-          </p>
-          <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.75rem', color: '#64748b' }}>
-            Rolling 7-day visitor page views
-          </p>
-        </div>
-
-        <div
-          style={{
-            background: '#111827',
-            border: '1px solid #1e293b',
-            borderRadius: '12px',
-            padding: '1.25rem',
-          }}
-        >
-          <p style={{ margin: 0, fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-            Total Tracked Views
-          </p>
-          <p style={{ margin: '0.4rem 0 0 0', fontSize: '2.1rem', fontWeight: 700, color: '#f8fafc' }}>
-            {data.loading ? '...' : totalViews.toLocaleString()}
-          </p>
-          <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.75rem', color: '#64748b' }}>
-            Cumulative tracked frontend views
-          </p>
-        </div>
-
-        <div
-          style={{
-            background: '#111827',
-            border: '1px solid #1e293b',
-            borderRadius: '12px',
-            padding: '1.25rem',
-          }}
-        >
-          <p style={{ margin: 0, fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-            Device Breakdown
-          </p>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '0.5rem' }}>
+          {/* Google Analytics 4 Card */}
+          <div
+            style={{
+              background: 'linear-gradient(145deg, #111827, #0f172a)',
+              border: '1px solid rgba(251, 191, 36, 0.35)',
+              borderRadius: '14px',
+              padding: '1.35rem',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              gap: '1rem',
+            }}
+          >
             <div>
-              <span style={{ fontSize: '1.35rem', fontWeight: 700, color: '#c084fc' }}>
-                💻 {data.loading ? '...' : desktopViews.toLocaleString()}
-              </span>
-              <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Desktop / Laptop</div>
-            </div>
-            <div style={{ textAlign: 'right' }}>
-              <span style={{ fontSize: '1.35rem', fontWeight: 700, color: '#fbbf24' }}>
-                📱 {data.loading ? '...' : mobileViews.toLocaleString()}
-              </span>
-              <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Smartphone / Tablet</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* SECTION 2: Top Pages & Recent Visits */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))',
-          gap: '1.25rem',
-          marginBottom: '1.75rem',
-        }}
-      >
-        {/* Top Visited Pages, Venues & Photos */}
-        <div
-          style={{
-            background: '#111827',
-            border: '1px solid #1e293b',
-            borderRadius: '12px',
-            padding: '1.5rem',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: '#ffffff' }}>
-              🔥 Most Visited Pages, Venues &amp; Photos
-            </h3>
-            <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Top {topPages.length} Routes</span>
-          </div>
-
-          {topPages.length === 0 ? (
-            <p style={{ color: '#64748b', fontSize: '0.88rem' }}>
-              No page visits recorded yet. Visit any page on the live site and click Refresh!
-            </p>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
-              {topPages.map((page, index) => (
-                <div
-                  key={page.path || index}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                <span style={{ fontSize: '1.05rem', fontWeight: 700, color: '#fde68a' }}>
+                  📈 Google Analytics 4 (GA4)
+                </span>
+                <span
                   style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: '0.6rem 0.85rem',
-                    borderRadius: '8px',
-                    background: '#0f172a',
-                    border: '1px solid #1e293b',
-                    gap: '0.75rem',
+                    fontSize: '0.7rem',
+                    fontWeight: 700,
+                    padding: '0.2rem 0.55rem',
+                    borderRadius: '999px',
+                    background: 'rgba(16, 185, 129, 0.18)',
+                    color: '#6ee7b7',
+                    border: '1px solid rgba(16, 185, 129, 0.4)',
                   }}
                 >
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div
-                      style={{
-                        fontSize: '0.85rem',
-                        fontWeight: 600,
-                        color: '#e2e8f0',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
-                      <span style={{ color: '#64748b', marginRight: '0.45rem', fontFamily: 'monospace' }}>
-                        #{index + 1}
-                      </span>
-                      {page.title || page.path}
-                    </div>
-                    <a
-                      href={`https://themeadowlens.com${page.path}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        fontSize: '0.74rem',
-                        color: '#38bdf8',
-                        fontFamily: 'monospace',
-                        textDecoration: 'none',
-                      }}
-                    >
-                      {page.path} ↗
-                    </a>
-                  </div>
-                  <div
-                    style={{
-                      padding: '0.25rem 0.65rem',
-                      borderRadius: '999px',
-                      background: 'rgba(16, 185, 129, 0.15)',
-                      border: '1px solid rgba(16, 185, 129, 0.35)',
-                      color: '#34d399',
-                      fontSize: '0.78rem',
-                      fontWeight: 700,
-                      fontFamily: 'monospace',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {page.views} {page.views === 1 ? 'view' : 'views'}
-                  </div>
-                </div>
-              ))}
+                  LIVE · G-7GX263NM76
+                </span>
+              </div>
+              <p style={{ margin: 0, fontSize: '0.84rem', color: '#cbd5e1', lineHeight: 1.5 }}>
+                Best for deep visitor insights: real-time active users, cities &amp; states, time spent on photos, social media referrers, and engagement. Sign in as <strong>themeadowlens@gmail.com</strong>.
+              </p>
             </div>
-          )}
-        </div>
-
-        {/* Recent Visitor Activity Log */}
-        <div
-          style={{
-            background: '#111827',
-            border: '1px solid #1e293b',
-            borderRadius: '12px',
-            padding: '1.5rem',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: '#ffffff' }}>
-              🕒 Recent Live Visitor Activity
-            </h3>
-            <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Latest {recentVisits.length} Page Hits</span>
+            <a
+              href={GA4_DASHBOARD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'inline-block',
+                textAlign: 'center',
+                padding: '0.65rem 1rem',
+                borderRadius: '8px',
+                background: '#d97706',
+                color: '#ffffff',
+                fontWeight: 700,
+                fontSize: '0.84rem',
+                textDecoration: 'none',
+              }}
+            >
+              Open Google Analytics 4 ↗
+            </a>
           </div>
 
-          {recentVisits.length === 0 ? (
-            <p style={{ color: '#64748b', fontSize: '0.88rem' }}>
-              Waiting for incoming visitor hits...
-            </p>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
-              {recentVisits.map((visit, index) => {
-                const timeStr = visit.timestamp
-                  ? new Date(visit.timestamp).toLocaleString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                      hour: 'numeric',
-                      minute: '2-digit',
-                    })
-                  : '';
-                return (
-                  <div
-                    key={visit._key || index}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      padding: '0.6rem 0.85rem',
-                      borderRadius: '8px',
-                      background: '#0f172a',
-                      border: '1px solid #1e293b',
-                      gap: '0.75rem',
-                    }}
-                  >
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <div
-                        style={{
-                          fontSize: '0.84rem',
-                          fontWeight: 600,
-                          color: '#e2e8f0',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        {visit.device === 'mobile' ? '📱 ' : '💻 '}
-                        {visit.title || visit.path}
-                      </div>
-                      <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontFamily: 'monospace' }}>
-                        {visit.path} • {visit.referrer || 'Direct'}
-                      </div>
-                    </div>
-                    <div
-                      style={{
-                        fontSize: '0.72rem',
-                        color: '#94a3b8',
-                        fontFamily: 'monospace',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {timeStr}
-                    </div>
-                  </div>
-                );
-              })}
+          {/* Vercel Web Analytics Card */}
+          <div
+            style={{
+              background: 'linear-gradient(145deg, #111827, #0f172a)',
+              border: '1px solid rgba(16, 185, 129, 0.35)',
+              borderRadius: '14px',
+              padding: '1.35rem',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              gap: '1rem',
+            }}
+          >
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                <span style={{ fontSize: '1.05rem', fontWeight: 700, color: '#6ee7b7' }}>
+                  ▲ Vercel Web Analytics
+                </span>
+                <span
+                  style={{
+                    fontSize: '0.7rem',
+                    fontWeight: 700,
+                    padding: '0.2rem 0.55rem',
+                    borderRadius: '999px',
+                    background: 'rgba(16, 185, 129, 0.18)',
+                    color: '#6ee7b7',
+                    border: '1px solid rgba(16, 185, 129, 0.4)',
+                  }}
+                >
+                  LIVE · PRO
+                </span>
+              </div>
+              <p style={{ margin: 0, fontSize: '0.84rem', color: '#cbd5e1', lineHeight: 1.5 }}>
+                Best for quick daily check-ins: privacy-first, bot-filtered Visitors, Page Views, Top Pages, Referrers, Countries, and Mobile vs. Desktop breakdown.
+              </p>
             </div>
-          )}
+            <a
+              href={VERCEL_ANALYTICS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'inline-block',
+                textAlign: 'center',
+                padding: '0.65rem 1rem',
+                borderRadius: '8px',
+                background: '#059669',
+                color: '#ffffff',
+                fontWeight: 700,
+                fontSize: '0.84rem',
+                textDecoration: 'none',
+              }}
+            >
+              Open Vercel Web Analytics ↗
+            </a>
+          </div>
+
+          {/* Google Search Console Card */}
+          <div
+            style={{
+              background: 'linear-gradient(145deg, #111827, #0f172a)',
+              border: '1px solid rgba(96, 165, 250, 0.35)',
+              borderRadius: '14px',
+              padding: '1.35rem',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              gap: '1rem',
+            }}
+          >
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                <span style={{ fontSize: '1.05rem', fontWeight: 700, color: '#93c5fd' }}>
+                  🔍 Google Search Console
+                </span>
+                <span
+                  style={{
+                    fontSize: '0.7rem',
+                    fontWeight: 700,
+                    padding: '0.2rem 0.55rem',
+                    borderRadius: '999px',
+                    background: 'rgba(59, 130, 246, 0.2)',
+                    color: '#93c5fd',
+                    border: '1px solid rgba(59, 130, 246, 0.4)',
+                  }}
+                >
+                  3,028 URLs
+                </span>
+              </div>
+              <p style={{ margin: 0, fontSize: '0.84rem', color: '#cbd5e1', lineHeight: 1.5 }}>
+                Best for Google SEO: see the exact search terms people type to find your photos, Google impressions, clicks, average rank, and indexing status.
+              </p>
+            </div>
+            <a
+              href={GSC_DASHBOARD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'inline-block',
+                textAlign: 'center',
+                padding: '0.65rem 1rem',
+                borderRadius: '8px',
+                background: '#2563eb',
+                color: '#ffffff',
+                fontWeight: 700,
+                fontSize: '0.84rem',
+                textDecoration: 'none',
+              }}
+            >
+              Open Google Search Console ↗
+            </a>
+          </div>
         </div>
       </div>
 
-      {/* SECTION 3: Sanity Cloud Content & 5GB Storage Overview */}
-      <div
-        style={{
-          background: '#111827',
-          border: '1px solid #1e293b',
-          borderRadius: '12px',
-          padding: '1.5rem',
-        }}
-      >
-        <h3 style={{ margin: '0 0 1rem 0', fontSize: '1.05rem', fontWeight: 700, color: '#ffffff' }}>
-          🗄️ Sanity Cloud Content Inventory &amp; 10 GB Free Plan Storage Allocation
-        </h3>
+      {/* 2. SANITY CLOUD GALLERY & STORAGE METRICS */}
+      <div>
+        <div
+          style={{
+            fontSize: '0.8rem',
+            fontWeight: 700,
+            textTransform: 'uppercase',
+            letterSpacing: '0.1em',
+            color: '#94a3b8',
+            marginBottom: '0.85rem',
+          }}
+        >
+          🗄️ Sanity Cloud Gallery Inventory &amp; Asset Storage
+        </div>
 
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
             gap: '1rem',
             marginBottom: '1.25rem',
           }}
         >
-          <div style={{ background: '#0f172a', padding: '1rem', borderRadius: '8px', border: '1px solid #1e293b' }}>
-            <div style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase' }}>Live Published Photos</div>
-            <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#34d399', marginTop: '0.25rem' }}>
-              {data.publishedCount.toLocaleString()}
+          {[
+            { label: 'Published Artworks', value: data.loading ? '—' : data.publishedCount.toLocaleString(), color: '#34d399' },
+            { label: 'Unassigned Warehouse', value: data.loading ? '—' : data.warehouseCount.toLocaleString(), color: '#fbbf24' },
+            { label: 'Active Venues & Sub-Venues', value: data.loading ? '—' : data.venueCount.toLocaleString(), color: '#60a5fa' },
+            { label: 'Collector Inquiries', value: data.loading ? '—' : data.leadCount.toLocaleString(), color: '#c084fc' },
+            { label: 'Total Image Assets', value: data.loading ? '—' : data.storageCount.toLocaleString(), color: '#e2e8f0' },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              style={{
+                background: '#111827',
+                border: '1px solid #1e293b',
+                borderRadius: '12px',
+                padding: '1.15rem 1.25rem',
+              }}
+            >
+              <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.45rem' }}>
+                {stat.label}
+              </div>
+              <div style={{ fontSize: '1.85rem', fontWeight: 700, color: stat.color }}>
+                {stat.value}
+              </div>
             </div>
-          </div>
-          <div style={{ background: '#0f172a', padding: '1rem', borderRadius: '8px', border: '1px solid #1e293b' }}>
-            <div style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase' }}>Warehouse (Unassigned)</div>
-            <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#fbbf24', marginTop: '0.25rem' }}>
-              {data.warehouseCount.toLocaleString()}
-            </div>
-          </div>
-          <div style={{ background: '#0f172a', padding: '1rem', borderRadius: '8px', border: '1px solid #1e293b' }}>
-            <div style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase' }}>Venues &amp; Sub-Venues</div>
-            <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#60a5fa', marginTop: '0.25rem' }}>
-              {data.venueCount.toLocaleString()}
-            </div>
-          </div>
-          <div style={{ background: '#0f172a', padding: '1rem', borderRadius: '8px', border: '1px solid #1e293b' }}>
-            <div style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase' }}>Inquiry Leads (CRM)</div>
-            <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#f472b6', marginTop: '0.25rem' }}>
-              {data.leadCount.toLocaleString()}
-            </div>
-          </div>
-          <div style={{ background: '#0f172a', padding: '1rem', borderRadius: '8px', border: '1px solid #1e293b' }}>
-            <div style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase' }}>Cloud Storage Used</div>
-            <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#f8fafc', marginTop: '0.25rem' }}>
-              {gbUsed} <span style={{ fontSize: '0.85rem', color: '#64748b' }}>/ {gbLimit} GB</span>
-            </div>
-          </div>
+          ))}
         </div>
 
-        <div style={{ width: '100%', height: '12px', background: '#1e293b', borderRadius: '6px', overflow: 'hidden' }}>
-          <div
-            style={{
-              height: '100%',
-              width: `${percentage}%`,
-              background: percentage > 85 ? '#ef4444' : percentage > 70 ? '#f59e0b' : '#10b981',
-              transition: 'width 0.8s ease-in-out',
-            }}
-          />
+        {/* Storage Usage Progress Bar */}
+        <div
+          style={{
+            background: '#111827',
+            border: '1px solid #1e293b',
+            borderRadius: '12px',
+            padding: '1.25rem 1.4rem',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '0.6rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#f1f5f9' }}>
+              Sanity Cloud Image Asset Storage (Free Tier: 100 GB Included)
+            </div>
+            <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#34d399' }}>
+              {data.loading ? 'Calculating...' : `${gbUsed} GB / ${gbLimit.toFixed(0)} GB (${percentage.toFixed(1)}%)`}
+            </div>
+          </div>
+          <div style={{ width: '100%', height: '10px', background: '#1e293b', borderRadius: '999px', overflow: 'hidden' }}>
+            <div
+              style={{
+                width: `${Math.max(percentage, 1)}%`,
+                height: '100%',
+                background: 'linear-gradient(90deg, #10b981, #34d399)',
+                borderRadius: '999px',
+                transition: 'width 0.4s ease',
+              }}
+            />
+          </div>
         </div>
-        <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.75rem', color: '#94a3b8', textAlign: 'right' }}>
-          {percentage.toFixed(1)}% of 10.0 GB Sanity Free Plan allocation used ({data.storageCount.toLocaleString()} total image assets)
-        </p>
       </div>
     </div>
   );
