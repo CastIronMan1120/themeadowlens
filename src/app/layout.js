@@ -27,6 +27,9 @@ export const metadata = {
   alternates: {
     canonical: '/',
   },
+  verification: {
+    google: 'YC64-TgHtR5vGImhMtg8fQOqAlxbZvnBQWMAv7BFf5w',
+  },
   robots: {
     index: true,
     follow: true,
