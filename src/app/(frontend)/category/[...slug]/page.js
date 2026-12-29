@@ -143,8 +143,60 @@ export default async function CategoryPage({ params }) {
     )
   }
 
+  const canonicalUrl = `https://themeadowlens.com${currentPathPrefix}`
+  const breadcrumbItems = [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: 'https://themeadowlens.com/',
+    },
+    ...(parentPath
+      ? [
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: category.parentTitle || parentSlugLabel,
+            item: `https://themeadowlens.com${parentPath}`,
+          },
+        ]
+      : []),
+    {
+      '@type': 'ListItem',
+      position: parentPath ? 3 : 2,
+      name: category.title,
+      item: canonicalUrl,
+    },
+  ]
+
+  const categoryStructuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: `${category.title} — Fine Art Photography | The Meadow Lens`,
+      url: canonicalUrl,
+      description:
+        category.speciesDescription ||
+        `Explore the ${category.title} fine art wildlife and nature photography exhibition on The Meadow Lens by David McClure.`,
+      isPartOf: {
+        '@type': 'WebSite',
+        name: 'The Meadow Lens',
+        url: 'https://themeadowlens.com',
+      },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbItems,
+    },
+  ]
+
   return (
     <main className="min-h-screen bg-neutral-950 pt-4 sm:pt-8 md:pt-10 pb-16 sm:pb-24 px-3.5 sm:px-6 md:px-12 w-full max-w-[2000px] mx-auto">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(categoryStructuredData) }}
+      />
       
       <section className="px-1 sm:px-6 md:px-12 text-center mb-7 sm:mb-12 md:mb-14">
         <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-white font-light tracking-wide mb-2.5 sm:mb-4 break-words leading-snug">

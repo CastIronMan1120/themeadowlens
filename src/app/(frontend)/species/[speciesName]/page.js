@@ -75,8 +75,52 @@ export default async function SpeciesPage({ params }) {
     notFound()
   }
 
+  const speciesUrl = `https://themeadowlens.com/species/${encodeURIComponent(decodedSpecies)}`
+  const speciesStructuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: `${decodedSpecies} — Fine Art Wildlife Photography | The Meadow Lens`,
+      url: speciesUrl,
+      description: `Explore ${artworks.length} fine art wildlife ${artworks.length === 1 ? 'photograph' : 'photographs'} of the ${decodedSpecies} captured in the New Jersey Meadowlands by David McClure.`,
+      isPartOf: {
+        '@type': 'WebSite',
+        name: 'The Meadow Lens',
+        url: 'https://themeadowlens.com',
+      },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: 'https://themeadowlens.com/',
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Content Index',
+          item: 'https://themeadowlens.com/bird-index',
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: decodedSpecies,
+          item: speciesUrl,
+        },
+      ],
+    },
+  ]
+
   return (
     <main className="min-h-screen pt-6 sm:pt-8 md:pt-10 pb-12 px-4 sm:px-6 md:px-12 w-full max-w-[2000px] mx-auto">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(speciesStructuredData) }}
+      />
       <div className="mb-8 sm:mb-12">
         <nav className="mb-4 sm:mb-6 text-xs sm:text-sm text-neutral-500 uppercase tracking-wider sm:tracking-widest font-mono flex flex-wrap items-center gap-y-1">
           <Link href="/bird-index" className="hover:text-white transition-colors">Content Index</Link>

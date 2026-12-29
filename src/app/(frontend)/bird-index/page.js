@@ -79,8 +79,45 @@ export default async function BirdIndexPage() {
   const letters = Object.keys(groupedSpecies).sort()
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
 
+  const indexStructuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Content Index (A–Z Wildlife & Bird Glossary) | The Meadow Lens',
+      url: 'https://themeadowlens.com/bird-index',
+      description: `Comprehensive A–Z glossary of ${uniqueSpecies.length} bird, wildlife, and botanical subjects photographed in the New Jersey Meadowlands by David McClure.`,
+      isPartOf: {
+        '@type': 'WebSite',
+        name: 'The Meadow Lens',
+        url: 'https://themeadowlens.com',
+      },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: 'https://themeadowlens.com/',
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Content Index',
+          item: 'https://themeadowlens.com/bird-index',
+        },
+      ],
+    },
+  ]
+
   return (
     <main className="min-h-screen pt-6 sm:pt-8 md:pt-10 pb-20 sm:pb-24 px-4 sm:px-8 md:px-24 max-w-7xl mx-auto">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(indexStructuredData) }}
+      />
       <div className="mb-10 sm:mb-12">
         <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-light text-white tracking-wide mb-3 sm:mb-4">Content Index</h1>
         <p className="text-neutral-400 font-mono uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm leading-relaxed">
