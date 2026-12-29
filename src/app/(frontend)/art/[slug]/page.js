@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ArtworkOptions from '../../../components/ArtworkOptions'
 import ImageZoom from '../../../components/ImageZoom'
+import { ArtworkTopNav, ArtworkSideArrows } from '../../../components/ArtworkNavigation'
 
 export const revalidate = 86400
 
@@ -121,10 +122,8 @@ function getEmbedVideoUrl(rawUrl) {
   return ''
 }
 
-export default async function ArtworkPage({ params, searchParams }) {
+export default async function ArtworkPage({ params }) {
   const { slug } = await params
-  const resolvedSearchParams = (await searchParams) || {}
-  const isFromSpotlight = resolvedSearchParams?.from === 'spotlight'
 
   const artwork = await client.fetch(`*[_type == "artwork" && slug.current == $slug][0]{
     ...,
@@ -152,37 +151,39 @@ export default async function ArtworkPage({ params, searchParams }) {
 
   const cleanTitle = artwork.displayTitle || artwork.title
 
-  // Next / Previous Navigation:
-  // If opened from the Homepage "In the Spotlight" Ticker (?from=spotlight), step through the exact Spotlight lineup!
-  // Otherwise, step through sibling artworks inside the same Venue (respecting Alphabetical Species Order when enabled).
+  // Next / Previous Navigation (100% ISR-cacheable — Spotlight vs. Venue switching runs client-side):
   const categoryId = artwork.category?._ref
-  let prevArt = null
-  let nextArt = null
+  let venuePrev = null
+  let venueNext = null
+  let spotlightPrev = null
+  let spotlightNext = null
   let spotlightPosition = null
   let spotlightTotal = 0
 
-  if (isFromSpotlight) {
-    const spotlightItems = await client.fetch(
-      `*[_type == "homepage"][0].featuredArtworks[]->{ _id, "slug": slug.current }`
-    )
-    const validSpotlight = (Array.isArray(spotlightItems) ? spotlightItems : []).filter(
-      (item) => item && item._id && item.slug
-    )
-    spotlightTotal = validSpotlight.length
-    const cleanCurrentId = (artwork._id || '').replace(/^drafts\./, '')
-    const currentIdx = validSpotlight.findIndex(
-      (item) => item.slug === slug || (item._id || '').replace(/^drafts\./, '') === cleanCurrentId
-    )
-    if (currentIdx >= 0 && validSpotlight.length > 1) {
-      spotlightPosition = currentIdx + 1
-      const prevIdx = (currentIdx - 1 + validSpotlight.length) % validSpotlight.length
-      const nextIdx = (currentIdx + 1) % validSpotlight.length
-      prevArt = { slug: validSpotlight[prevIdx].slug }
-      nextArt = { slug: validSpotlight[nextIdx].slug }
-    } else if (currentIdx >= 0) {
-      spotlightPosition = currentIdx + 1
-    }
-  } else if (categoryId) {
+  // 1. Check if this artwork is in the Homepage "In the Spotlight" lineup
+  const spotlightItems = await client.fetch(
+    `*[_type == "homepage"][0].featuredArtworks[]->{ _id, "slug": slug.current }`
+  )
+  const validSpotlight = (Array.isArray(spotlightItems) ? spotlightItems : []).filter(
+    (item) => item && item._id && item.slug
+  )
+  spotlightTotal = validSpotlight.length
+  const cleanCurrentId = (artwork._id || '').replace(/^drafts\./, '')
+  const currentSpotlightIdx = validSpotlight.findIndex(
+    (item) => item.slug === slug || (item._id || '').replace(/^drafts\./, '') === cleanCurrentId
+  )
+  if (currentSpotlightIdx >= 0 && validSpotlight.length > 1) {
+    spotlightPosition = currentSpotlightIdx + 1
+    const prevIdx = (currentSpotlightIdx - 1 + validSpotlight.length) % validSpotlight.length
+    const nextIdx = (currentSpotlightIdx + 1) % validSpotlight.length
+    spotlightPrev = { slug: validSpotlight[prevIdx].slug }
+    spotlightNext = { slug: validSpotlight[nextIdx].slug }
+  } else if (currentSpotlightIdx >= 0) {
+    spotlightPosition = currentSpotlightIdx + 1
+  }
+
+  // 2. Compute sibling Venue Prev / Next (respecting Alphabetical Species Order when enabled)
+  if (categoryId) {
     if (artwork.categoryAlphabetize) {
       const siblingArts = await client.fetch(
         `*[_type == "artwork" && !(_id in path("drafts.**")) && category._ref == $categoryId && defined(slug.current)]{
@@ -208,14 +209,24 @@ export default async function ArtworkPage({ params, searchParams }) {
       })
       const currentIdx = sortedSiblings.findIndex((item) => item.slug === slug || item._id === artwork._id)
       if (currentIdx > 0) {
-        prevArt = { slug: sortedSiblings[currentIdx - 1].slug }
+        venuePrev = { slug: sortedSiblings[currentIdx - 1].slug }
       }
       if (currentIdx >= 0 && currentIdx < sortedSiblings.length - 1) {
-        nextArt = { slug: sortedSiblings[currentIdx + 1].slug }
+        venueNext = { slug: sortedSiblings[currentIdx + 1].slug }
       }
     } else {
-      prevArt = await client.fetch(`*[_type == "artwork" && category._ref == $categoryId && _createdAt > $createdAt && defined(slug.current)] | order(_createdAt asc)[0] { "slug": slug.current }`, { categoryId, createdAt: artwork._createdAt })
-      nextArt = await client.fetch(`*[_type == "artwork" && category._ref == $categoryId && _createdAt < $createdAt && defined(slug.current)] | order(_createdAt desc)[0] { "slug": slug.current }`, { categoryId, createdAt: artwork._createdAt })
+      const [prevDoc, nextDoc] = await Promise.all([
+        client.fetch(
+          `*[_type == "artwork" && category._ref == $categoryId && _createdAt > $createdAt && defined(slug.current)] | order(_createdAt asc)[0] { "slug": slug.current }`,
+          { categoryId, createdAt: artwork._createdAt }
+        ),
+        client.fetch(
+          `*[_type == "artwork" && category._ref == $categoryId && _createdAt < $createdAt && defined(slug.current)] | order(_createdAt desc)[0] { "slug": slug.current }`,
+          { categoryId, createdAt: artwork._createdAt }
+        ),
+      ])
+      venuePrev = prevDoc || null
+      venueNext = nextDoc || null
     }
   }
 
@@ -313,74 +324,33 @@ export default async function ArtworkPage({ params, searchParams }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      {/* 1. Compact Top Breadcrumb & Page-Turn Navigation Bar */}
-      <nav className="mb-2.5 sm:mb-3 px-1.5 sm:px-4 text-[10px] xs:text-[11px] sm:text-xs text-neutral-400 uppercase tracking-wider sm:tracking-widest font-mono flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-y-1 min-w-0">
-          <Link href="/" className="hover:text-white transition-colors shrink-0">Home</Link>
-          <span className="mx-1.5 sm:mx-2.5 text-neutral-600 shrink-0">/</span>
-          {isFromSpotlight ? (
-            <>
-              <Link href="/" className="text-amber-300 hover:text-white transition-colors shrink-0">
-                In the Spotlight{spotlightPosition && spotlightTotal ? ` (${spotlightPosition} of ${spotlightTotal})` : ''}
-              </Link>
+      {/* 1. Compact Top Breadcrumb & Page-Turn Navigation Bar (Client-Aware Spotlight/Venue Toggle for 100% ISR Caching) */}
+      <Suspense
+        fallback={
+          <nav className="mb-2.5 sm:mb-3 px-1.5 sm:px-4 text-[10px] xs:text-[11px] sm:text-xs text-neutral-400 uppercase tracking-wider sm:tracking-widest font-mono flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-y-1 min-w-0">
+              <Link href="/" className="hover:text-white transition-colors shrink-0">Home</Link>
               <span className="mx-1.5 sm:mx-2.5 text-neutral-600 shrink-0">/</span>
-            </>
-          ) : (
-            <>
-              {artwork.parentCategorySlug && (
-                <>
-                  <Link href={`/category/${artwork.parentCategorySlug}`} className="hover:text-white transition-colors truncate max-w-[180px] sm:max-w-none">
-                    {artwork.parentCategoryTitle}
-                  </Link>
-                  <span className="mx-1.5 sm:mx-2.5 text-neutral-600 shrink-0">/</span>
-                </>
-              )}
-              {artwork.categorySlug ? (
-                <>
-                  <Link
-                    href={
-                      artwork.parentCategorySlug
-                        ? `/category/${artwork.parentCategorySlug}/${artwork.categorySlug}`
-                        : `/category/${artwork.categorySlug}`
-                    }
-                    className="hover:text-white transition-colors truncate max-w-[180px] sm:max-w-none"
-                  >
-                    {artwork.categoryTitle}
-                  </Link>
-                  <span className="mx-1.5 sm:mx-2.5 text-neutral-600 shrink-0">/</span>
-                </>
-              ) : (
-                <>
-                  <Link href="/" className="hover:text-white transition-colors shrink-0">
-                    {artwork.spotlightOnly ? 'In the Spotlight' : 'Exhibitions'}
-                  </Link>
-                  <span className="mx-1.5 sm:mx-2.5 text-neutral-600 shrink-0">/</span>
-                </>
-              )}
-            </>
-          )}
-          <span className="text-white break-words line-clamp-1 sm:line-clamp-none">{cleanTitle}</span>
-        </div>
-
-        <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 w-full sm:w-auto shrink-0">
-          {prevArt ? (
-            <Link
-              href={`/art/${prevArt.slug}${isFromSpotlight ? '?from=spotlight' : ''}`}
-              className="flex-1 sm:flex-initial text-center min-h-[34px] inline-flex items-center justify-center px-3 py-1 rounded-full bg-neutral-900 border border-white/15 text-neutral-200 hover:text-white hover:border-white/40 transition-colors"
-            >
-              &larr; {isFromSpotlight ? 'Prev Spotlight' : 'Prev Page'}
-            </Link>
-          ) : <span />}
-          {nextArt && (
-            <Link
-              href={`/art/${nextArt.slug}${isFromSpotlight ? '?from=spotlight' : ''}`}
-              className="flex-1 sm:flex-initial text-center min-h-[34px] inline-flex items-center justify-center px-3 py-1 rounded-full bg-neutral-900 border border-white/15 text-neutral-200 hover:text-white hover:border-white/40 transition-colors"
-            >
-              {isFromSpotlight ? 'Next Spotlight' : 'Next Page'} &rarr;
-            </Link>
-          )}
-        </div>
-      </nav>
+              <span className="text-white break-words line-clamp-1 sm:line-clamp-none">{cleanTitle}</span>
+            </div>
+          </nav>
+        }
+      >
+        <ArtworkTopNav
+          cleanTitle={cleanTitle}
+          parentCategorySlug={artwork.parentCategorySlug}
+          parentCategoryTitle={artwork.parentCategoryTitle}
+          categorySlug={artwork.categorySlug}
+          categoryTitle={artwork.categoryTitle}
+          spotlightOnly={artwork.spotlightOnly}
+          venuePrev={venuePrev}
+          venueNext={venueNext}
+          spotlightPrev={spotlightPrev}
+          spotlightNext={spotlightNext}
+          spotlightPosition={spotlightPosition}
+          spotlightTotal={spotlightTotal}
+        />
+      </Suspense>
 
       {/* 2. Full-Viewport Cinematic Picture-Book Stage (or Cinema Video Player) */}
       <div className="relative w-full group/nav">
@@ -428,35 +398,15 @@ export default async function ArtworkPage({ params, searchParams }) {
         ) : null}
 
         {/* Large Picture-Book Page-Turn Arrows on Left & Right Edges */}
-        {prevArt && (
-          <div className="absolute inset-y-0 left-0 flex items-center justify-start pl-1.5 sm:pl-4 pointer-events-none">
-            <Link
-              href={`/art/${prevArt.slug}${isFromSpotlight ? '?from=spotlight' : ''}`}
-              aria-label={isFromSpotlight ? 'Previous Spotlight Photograph' : 'Previous Photograph'}
-              title={isFromSpotlight ? 'Turn to Previous Spotlight Photograph' : 'Turn to Previous Photograph'}
-              className="pointer-events-auto bg-black/70 hover:bg-black/90 text-white p-2 sm:p-4 rounded-full border border-white/20 hover:border-white/50 backdrop-blur-md transition-all shadow-2xl opacity-80 group-hover/nav:opacity-100"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.75} stroke="currentColor" className="w-5 h-5 sm:w-8 sm:h-8">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-              </svg>
-            </Link>
-          </div>
-        )}
-
-        {nextArt && (
-          <div className="absolute inset-y-0 right-0 flex items-center justify-end pr-1.5 sm:pr-4 pointer-events-none">
-            <Link
-              href={`/art/${nextArt.slug}${isFromSpotlight ? '?from=spotlight' : ''}`}
-              aria-label={isFromSpotlight ? 'Next Spotlight Photograph' : 'Next Photograph'}
-              title={isFromSpotlight ? 'Turn to Next Spotlight Photograph' : 'Turn to Next Photograph'}
-              className="pointer-events-auto bg-black/70 hover:bg-black/90 text-white p-2 sm:p-4 rounded-full border border-white/20 hover:border-white/50 backdrop-blur-md transition-all shadow-2xl opacity-80 group-hover/nav:opacity-100"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.75} stroke="currentColor" className="w-5 h-5 sm:w-8 sm:h-8">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-              </svg>
-            </Link>
-          </div>
-        )}
+        <Suspense fallback={null}>
+          <ArtworkSideArrows
+            venuePrev={venuePrev}
+            venueNext={venueNext}
+            spotlightPrev={spotlightPrev}
+            spotlightNext={spotlightNext}
+            spotlightPosition={spotlightPosition}
+          />
+        </Suspense>
       </div>
 
       {/* 3. Immediate Picture-Book Title Plaque (Directly Under the Maximized Photo) */}
