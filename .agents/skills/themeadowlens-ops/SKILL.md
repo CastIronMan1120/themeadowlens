@@ -33,3 +33,9 @@ If the user attempts to log into the embedded Sanity Studio (`/studio`) or `sani
 *   **Never use `export const dynamic = 'force-dynamic'`** on `/sitemap.xml`, `/sitemap`, or public gallery pages. Use ISR `revalidate` (`300` homepage/layout, `3600` venues/artist/news, `86400` artworks/species/index/sitemaps).
 *   **Keep `useCdn: true`** in `src/sanity/lib/client.js` and `src/app/sitemap.js` so frontend reads use Sanity's free Edge CDN (`500K` req/mo) instead of uncached API requests (`100K` req/mo).
 *   **Keep aggressive AI/SEO scrapers blocked** in `src/app/robots.js` (`GPTBot`, `Bytespider`, `ClaudeBot`, `CCBot`, `AhrefsBot`, `SemrushBot`, etc.) while keeping `Googlebot` and `Bingbot` allowed.
+
+## 7. SEO, Google Search Console, GA4 & Analytics Architecture
+*   **Single Semantic `<h1>` Rule:** Keep `"The Meadow Lens"` brand logo in `Navigation.jsx` as a `<div>` (never `<h1>`) so every route across the site has exactly one `<h1>` (the page/venue/species/artwork title; homepage uses `<h1 className="sr-only">`).
+*   **Preserve Google Verification & GA4 in `src/app/layout.js`:** Never remove `verification.google` (`YC64-TgHtR5vGImhMtg8fQOqAlxbZvnBQWMAv7BFf5w`) or the single GA4 Measurement ID `G-7GX263NM76` (Property `571965230` under `themeadowlens@gmail.com`). Never add a second GA4/GTM tag.
+*   **No Custom Sanity Page-View Logging:** Do NOT re-add `<PageViewTracker />` or `/api/track` writes on public page loads. Use **Vercel Web Analytics** (`<Analytics />`), **GA4 (`G-7GX263NM76`)**, and **Google Search Console** linked from `SystemMetrics.jsx`.
+*   **Instant Save-to-Live Revalidation:** Keep `POST /api/revalidate` called after Admin Studio saves so ISR-cached pages refresh in ~1 second without lowering `revalidate` intervals.
